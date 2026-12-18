@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f294a">
+<title>DUF Vérif — Contrôle Officiel</title>
+<link rel="manifest" href="manifest.json">
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+  :root { --navy: #0f294a; --gold: #b48618; --green: #15803d; --red: #b91c1c; }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+  body { margin: 0; background: #0b192c; color: #f8fafc; min-height: 100vh; display: flex; flex-direction: column; }
+  header { background: var(--navy); padding: 14px 16px; text-align: center; border-bottom: 3px solid var(--gold); }
+  header h1 { margin: 0; font-size: 16px; letter-spacing: 0.5px; color: #fff; }
+  header p { margin: 3px 0 0; font-size: 11px; color: #f5c842; font-weight: 600; }
+  main { flex: 1; padding: 16px; max-width: 480px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; justify-content: center; }
+  #reader { width: 100%; border-radius: 12px; overflow: hidden; border: 2px solid var(--gold); background: #000; }
+  .hint { text-align: center; font-size: 13px; color: #cbd5e1; margin-top: 12px; }
+  .status-badge { display: inline-block; background: rgba(21,128,61,0.2); border: 1px solid #22c55e; color: #86efac; padding: 4px 10px; border-radius: 20px; font-size: 11px; margin-top: 8px; }
+  
+  /* Carte Résultat */
+  .result-card { display: none; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.4); background: #ffffff; color: #1e293b; }
+  .res-banner { padding: 16px; text-align: center; color: #fff; }
+  .res-banner.valid { background: var(--green); }
+  .res-banner.invalid { background: var(--red); }
+  .res-banner h2 { margin: 0; font-size: 18px; letter-spacing: 0.5px; }
+  .res-banner p { margin: 4px 0 0; font-size: 12px; opacity: 0.95; }
+  
+  .agent-body { padding: 16px; }
+  .agent-top { display: flex; gap: 14px; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 14px; }
+  .agent-photo { width: 82px; height: 96px; border-radius: 8px; object-fit: cover; border: 2px solid var(--navy); background: #e2e8f0; flex-shrink: 0; }
+  .card-num-pill { display: inline-block; background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; font-weight: 800; font-size: 12px; padding: 3px 8px; border-radius: 6px; margin-bottom: 6px; }
+  .agent-name { font-size: 16px; font-weight: 800; color: var(--navy); line-height: 1.25; }
+  .agent-grade { font-size: 12.5px; font-weight: 700; color: var(--gold); margin-top: 3px; }
+  
+  .info-grid { margin-top: 12px; display: grid; gap: 8px; font-size: 13px; }
+  .info-row { background: #f8fafc; padding: 8px 10px; border-radius: 6px; border-left: 3px solid var(--navy); }
+  .info-label { font-size: 10.5px; text-transform: uppercase; color: #64748b; font-weight: 700; }
+  .info-val { font-weight: 600; color: #0f172a; margin-top: 2px; }
+  
+  .btn-scan-again { width: 100%; padding: 14px; background: var(--navy); color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; margin-top: 16px; cursor: pointer; }
+  .warn-box { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 14px; border-radius: 8px; font-size: 13px; line-height: 1.45; }
+  footer { text-align: center; padding: 10px; font-size: 11px; color: #64748b; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>DIVISION URBAINE DES FINANCES</h1>
+  <p>VILLE DE KINSHASA • CONTRÔLE HORS-LIGNE</p>
+</header>
+
+<main>
+  <div id="scannerView">
+    <div id="reader"></div>
+    <div class="hint">
+      Visez le QR Code figurant sur la carte de service.<br>
+      <span class="status-badge">● Mode Hors-Ligne Sécurisé (ECDSA P-256)</span>
+    </div>
+  </div>
+
+  <div id="resultView" class="result-card">
+    <div id="resBanner" class="res-banner valid">
+      <h2 id="resTitle">CARTE AUTHENTIQUE</h2>
+      <p id="resSub">Signature numérique officielle vérifiée</p>
+    </div>
+
+    <div class="agent-body" id="validBody">
+      <div class="agent-top">
+        <img id="agPhoto" class="agent-photo" alt="Photo">
+        <div>
+          <div id="agCardNum" class="card-num-pill">N°001/DUF/2026</div>
+          <div id="agFullName" class="agent-name">NOM POST-NOM PRÉNOM</div>
+          <div id="agGrade" class="agent-grade">GRADE : ATA1</div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-row">
+          <div class="info-label">Matricule</div>
+          <div class="info-val" id="agMat">—</div>
+        </div>
+        <div class="info-row">
+          <div class="info-label">Fonction</div>
+          <div class="info-val" id="agFunc">—</div>
+        </div>
+        <div class="info-row">
+          <div class="info-label">Bureau d'affectation</div>
+          <div class="info-val" id="agBureau">—</div>
+        </div>
+        <div class="info-row">
+          <div class="info-label">Adresse de résidence</div>
+          <div class="info-val" id="agAddr">—</div>
+        </div>
+        <div class="info-row">
+          <div class="info-label">Date de délivrance</div>
+          <div class="info-val" id="agDate">—</div>
+        </div>
+      </div>
+      <button class="btn-scan-again" onclick="restartScanner()">Scanner une autre carte</button>
+    </div>
+
+    <div class="agent-body" id="invalidBody" style="display:none;">
+      <div class="warn-box" id="invalidReason">
+        <b>ALERTE DE SÉCURITÉ :</b> Ce QR Code ne possède pas la signature cryptographique officielle de la Division Urbaine des Finances de Kinshasa ou ses données ont été falsifiées.
+      </div>
+      <button class="btn-scan-again" onclick="restartScanner()">Nouveau contrôle</button>
+    </div>
+  </div>
+</main>
+
+<footer>DUF Kinshasa • Application Officielle d'Authentification</footer>
+
+<script>
+// REMPLACER null CI-DESSOUS PAR VOTRE CLÉ PUBLIQUE COPIÉE DEPUIS generateur.html
+const DUF_PUBLIC_KEY = {"crv":"P-256","ext":true,"key_ops":["verify"],"kty":"EC","x":"iS2Jrcb-ZSZVKF3kEKJ4snOJp4VF-ojlb33Em15Y8kA","y":"e2Jg3lpEXKLR0vQNgn9cNfC7fjhQFH84zyi-0Fpd4QY"};
+
+let html5QrCode = null;
+let isScanning = false;
+
+function base64UrlToArrayBuffer(b64url) {
+  let b64 = b64url.replace(/-/g, '+').replace(/_/g, '/');
+  while (b64.length % 4) b64 += '=';
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes.buffer;
+}
+
+async function verifyQRContent(rawText) {
+  if (!DUF_PUBLIC_KEY) {
+    return { valid: false, reason: "Clé publique DUF non configurée dans l'application (DUF_PUBLIC_KEY = null)." };
+  }
+
+  let payloadPart = "";
+  let sigPart = "";
+
+  if (rawText.includes("DUF-AUTH:")) {
+    const afterPrefix = rawText.split("DUF-AUTH:")[1];
+    const lastPipe = afterPrefix.lastIndexOf("|");
+    if (lastPipe === -1) return { valid: false, reason: "Structure de signature absente." };
+    payloadPart = afterPrefix.substring(0, lastPipe);
+    sigPart = afterPrefix.substring(lastPipe + 1).trim();
+  } else if (rawText.startsWith("DUF3|")) {
+    const parts = rawText.split("|");
+    if (parts.length < 3) return { valid: false, reason: "Format DUF3 incomplet." };
+    payloadPart = parts[1];
+    sigPart = parts[2].trim();
+  } else {
+    return { valid: false, reason: "Ce QR Code n'appartient pas au système officiel de la Division Urbaine des Finances." };
+  }
+
+  try {
+    const pubKey = await window.crypto.subtle.importKey(
+      "jwk", DUF_PUBLIC_KEY, { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]
+    );
+    const sigBuf = base64UrlToArrayBuffer(sigPart);
+    const dataBuf = new TextEncoder().encode(payloadPart);
+    const isOk = await window.crypto.subtle.verify(
+      { name: "ECDSA", hash: { name: "SHA-256" } }, pubKey, sigBuf, dataBuf
+    );
+    if (!isOk) {
+      return { valid: false, reason: "SIGNATURE INVALIDE : Les données de la carte ont été modifiées ou falsifiées." };
+    }
+    return { valid: true, data: JSON.parse(payloadPart) };
+  } catch (e) {
+    return { valid: false, reason: "Erreur de décodage cryptographique : " + e.message };
+  }
+}
+
+function showResult(res) {
+  document.getElementById('scannerView').style.display = 'none';
+  document.getElementById('resultView').style.display = 'block';
+  const banner = document.getElementById('resBanner');
+
+  if (res.valid) {
+    const d = res.data;
+    banner.className = "res-banner valid";
+    document.getElementById('resTitle').textContent = "CARTE AUTHENTIQUE";
+    document.getElementById('resSub').textContent = "Signature cryptographique DUF vérifiée";
+    document.getElementById('validBody').style.display = 'block';
+    document.getElementById('invalidBody').style.display = 'none';
+
+    document.getElementById('agCardNum').textContent = d.c || "—";
+    document.getElementById('agFullName').textContent = `${d.n || ''} ${d.pn || ''} ${d.pr || ''}`.trim();
+    document.getElementById('agGrade').textContent = `GRADE : ${d.g || '—'}`;
+    document.getElementById('agMat').textContent = d.m || "—";
+    document.getElementById('agFunc').textContent = d.f || "—";
+    document.getElementById('agBureau').textContent = d.b || "—";
+    document.getElementById('agAddr').textContent = d.a || "Non renseignée";
+    document.getElementById('agDate').textContent = d.d || "—";
+
+    const imgEl = document.getElementById('agPhoto');
+    if (d.p && d.p.startsWith("data:image")) {
+      imgEl.src = d.p;
+      imgEl.style.display = "block";
+    } else {
+      imgEl.style.display = "none";
+    }
+  } else {
+    banner.className = "res-banner invalid";
+    document.getElementById('resTitle').textContent = "DOCUMENT NON RECONNU";
+    document.getElementById('resSub').textContent = "Échec de l'authentification";
+    document.getElementById('validBody').style.display = 'none';
+    document.getElementById('invalidBody').style.display = 'block';
+    document.getElementById('invalidReason').innerHTML = `<b>ALERTE DE SÉCURITÉ :</b> ${res.reason}`;
+  }
+}
+
+async function startScanner() {
+  if (isScanning) return;
+  html5QrCode = new Html5Qrcode("reader");
+  try {
+    await html5QrCode.start(
+      { facingMode: "environment" },
+      { fps: 12, qrbox: { width: 250, height: 250 } },
+      async (decodedText) => {
+        if (isScanning) {
+          isScanning = false;
+          await html5QrCode.stop();
+          const result = await verifyQRContent(decodedText);
+          showResult(result);
+        }
+      },
+      () => {}
+    );
+    isScanning = true;
+  } catch (err) {
+    document.getElementById('reader').innerHTML = `<div style="padding:20px;text-align:center;color:#fca5a5;">Autorisez l'accès à la caméra dans votre navigateur pour scanner.<br><small>${err}</small></div>`;
+  }
+}
+
+function restartScanner() {
+  document.getElementById('resultView').style.display = 'none';
+  document.getElementById('scannerView').style.display = 'block';
+  startScanner();
+}
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+window.onload = startScanner;
+</script>
+</body>
+</html>
