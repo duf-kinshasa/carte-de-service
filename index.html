@@ -3,247 +3,633 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#0f294a">
-<title>DUF Vérif — Contrôle Officiel</title>
+<meta name="theme-color" content="#0f2c59">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>DUF Vérif — Hôtel de Ville de Kinshasa</title>
 <link rel="manifest" href="manifest.json">
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <style>
-  :root { --navy: #0f294a; --gold: #b48618; --green: #15803d; --red: #b91c1c; }
-  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-  body { margin: 0; background: #0b192c; color: #f8fafc; min-height: 100vh; display: flex; flex-direction: column; }
-  header { background: var(--navy); padding: 14px 16px; text-align: center; border-bottom: 3px solid var(--gold); }
-  header h1 { margin: 0; font-size: 16px; letter-spacing: 0.5px; color: #fff; }
-  header p { margin: 3px 0 0; font-size: 11px; color: #f5c842; font-weight: 600; }
-  main { flex: 1; padding: 16px; max-width: 480px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; justify-content: center; }
-  #reader { width: 100%; border-radius: 12px; overflow: hidden; border: 2px solid var(--gold); background: #000; }
-  .hint { text-align: center; font-size: 13px; color: #cbd5e1; margin-top: 12px; }
-  .status-badge { display: inline-block; background: rgba(21,128,61,0.2); border: 1px solid #22c55e; color: #86efac; padding: 4px 10px; border-radius: 20px; font-size: 11px; margin-top: 8px; }
-  
-  /* Carte Résultat */
-  .result-card { display: none; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.4); background: #ffffff; color: #1e293b; }
-  .res-banner { padding: 16px; text-align: center; color: #fff; }
-  .res-banner.valid { background: var(--green); }
-  .res-banner.invalid { background: var(--red); }
-  .res-banner h2 { margin: 0; font-size: 18px; letter-spacing: 0.5px; }
-  .res-banner p { margin: 4px 0 0; font-size: 12px; opacity: 0.95; }
-  
+  :root {
+    --primary: #0f2c59;
+    --secondary: #1e4b8f;
+    --rdc-blue: #007FFF;
+    --rdc-yellow: #F7D618;
+    --rdc-red: #CE1021;
+    --ok: #15803d;
+    --bad: #b91c1c;
+    --warn: #b45309;
+    --bg: #f1f5f9;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; }
+  body { margin: 0; background: var(--bg); color: #1e293b; min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* Mode intégration site web (?embed=1) */
+  body.embed-mode header,
+  body.embed-mode .tricolor-bar,
+  body.embed-mode footer,
+  body.embed-mode #installBanner { display: none !important; }
+  body.embed-mode main { padding: 6px; max-width: 100%; }
+
+  header {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white; padding: 12px 14px 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    position: sticky; top: 0; z-index: 50;
+  }
+  .header-top { display: flex; align-items: center; gap: 10px; }
+  .hdv-logo {
+    width: 44px; height: 44px; flex-shrink: 0; background: #fff; border-radius: 50%;
+    padding: 3px; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+  }
+  .header-titles { flex: 1; min-width: 0; }
+  .header-titles h1 { margin: 0; font-size: 0.96rem; font-weight: 800; letter-spacing: 0.3px; line-height: 1.2; }
+  .header-titles p { margin: 2px 0 0; font-size: 0.72rem; opacity: 0.92; }
+  .net-badge {
+    font-size: 0.68rem; font-weight: 700; padding: 3px 8px; border-radius: 12px;
+    background: rgba(255,255,255,0.18); white-space: nowrap;
+  }
+  .net-online { background: #16a34a; color: #fff; }
+  .net-offline { background: #d97706; color: #fff; }
+
+  .tricolor-bar { height: 5px; width: 100%; display: flex; }
+  .tricolor-bar span:nth-child(1) { flex: 1; background: var(--rdc-blue); }
+  .tricolor-bar span:nth-child(2) { flex: 1; background: var(--rdc-yellow); }
+  .tricolor-bar span:nth-child(3) { flex: 1; background: var(--rdc-red); }
+
+  .banner {
+    display: none; padding: 9px 14px; font-size: 0.8rem; font-weight: 600;
+    align-items: center; justify-content: space-between; gap: 8px;
+  }
+  #installBanner { background: #dbeafe; color: #1e3a8a; border-bottom: 1px solid #93c5fd; }
+  #updateBanner { background: #fef3c7; color: #92400e; border-bottom: 1px solid #fcd34d; }
+  .banner button {
+    background: var(--primary); color: #fff; border: none; border-radius: 6px;
+    padding: 6px 11px; font-size: 0.78rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+  }
+
+  main { flex: 1; max-width: 520px; width: 100%; margin: 0 auto; padding: 14px; }
+
+  /* Alerte si téléphone hors-ligne lors d'un scan via navigateur */
+  .offline-notice {
+    display: none; background: #fffbeb; border: 1px solid #f59e0b; border-left: 4px solid #d97706;
+    border-radius: 10px; padding: 14px; margin-bottom: 14px; color: #78350f;
+  }
+  .offline-notice h3 { margin: 0 0 6px; font-size: 0.95rem; color: #92400e; }
+  .offline-notice p { margin: 0 0 8px; font-size: 0.82rem; line-height: 1.4; }
+  .offline-notice .btn-app {
+    background: #d97706; color: #fff; border: none; border-radius: 6px;
+    padding: 8px 12px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+  }
+
+  .scanner-card {
+    background: #fff; border-radius: 12px; overflow: hidden;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08); border: 1px solid #e2e8f0;
+  }
+  .video-box {
+    position: relative; width: 100%; aspect-ratio: 1 / 1; background: #000; overflow: hidden;
+  }
+  video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .scan-frame {
+    position: absolute; inset: 14%; border: 2px solid rgba(255,255,255,0.65);
+    border-radius: 14px; box-shadow: 0 0 0 9999px rgba(0,0,0,0.38); pointer-events: none;
+  }
+  .scan-line {
+    position: absolute; left: 5%; right: 5%; height: 2px; background: var(--rdc-yellow);
+    box-shadow: 0 0 8px var(--rdc-yellow); animation: sweep 2.2s infinite ease-in-out;
+  }
+  @keyframes sweep { 0%, 100% { top: 8%; } 50% { top: 90%; } }
+
+  .scan-hint { padding: 12px; text-align: center; font-size: 0.84rem; color: #334155; background: #fff; }
+  .engine-tag { font-size: 0.72rem; color: #64748b; margin-top: 3px; }
+
+  .result-card {
+    display: none; border-radius: 12px; overflow: hidden;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.12); background: #fff;
+  }
+  .res-header { padding: 16px; color: #fff; text-align: center; }
+  .res-valid { background: linear-gradient(135deg, #15803d, #166534); }
+  .res-invalid { background: linear-gradient(135deg, #b91c1c, #991b1b); }
+  .res-revoked { background: linear-gradient(135deg, #b45309, #92400e); }
+  .res-header h2 { margin: 0; font-size: 1.15rem; letter-spacing: 0.5px; }
+  .res-header p { margin: 4px 0 0; font-size: 0.8rem; opacity: 0.95; }
+
   .agent-body { padding: 16px; }
-  .agent-top { display: flex; gap: 14px; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 14px; }
-  .agent-photo { width: 82px; height: 96px; border-radius: 8px; object-fit: cover; border: 2px solid var(--navy); background: #e2e8f0; flex-shrink: 0; }
-  .card-num-pill { display: inline-block; background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; font-weight: 800; font-size: 12px; padding: 3px 8px; border-radius: 6px; margin-bottom: 6px; }
-  .agent-name { font-size: 16px; font-weight: 800; color: var(--navy); line-height: 1.25; }
-  .agent-grade { font-size: 12.5px; font-weight: 700; color: var(--gold); margin-top: 3px; }
-  
-  .info-grid { margin-top: 12px; display: grid; gap: 8px; font-size: 13px; }
-  .info-row { background: #f8fafc; padding: 8px 10px; border-radius: 6px; border-left: 3px solid var(--navy); }
-  .info-label { font-size: 10.5px; text-transform: uppercase; color: #64748b; font-weight: 700; }
+  .agent-top {
+    display: flex; gap: 14px; align-items: center; padding-bottom: 12px;
+    border-bottom: 1px solid #e2e8f0; margin-bottom: 12px;
+  }
+  .agent-photo {
+    width: 82px; height: 98px; border-radius: 8px; object-fit: cover;
+    border: 2px solid var(--primary); background: #e2e8f0; flex-shrink: 0;
+  }
+  .card-num-badge {
+    display: inline-block; background: #fef3c7; color: #92400e; border: 1px solid #f59e0b;
+    font-weight: 800; font-size: 0.82rem; padding: 3px 9px; border-radius: 6px; margin-bottom: 5px;
+  }
+  .agent-fullname { font-size: 1rem; font-weight: 800; color: var(--primary); line-height: 1.25; }
+  .agent-grade { font-size: 0.82rem; font-weight: 700; color: #475569; margin-top: 3px; }
+
+  .info-grid { display: grid; grid-template-columns: 1fr; gap: 8px; font-size: 0.85rem; }
+  .info-row { background: #f8fafc; padding: 8px 10px; border-radius: 6px; border-left: 3px solid var(--secondary); }
+  .info-lbl { font-size: 0.7rem; text-transform: uppercase; color: #64748b; font-weight: 700; }
   .info-val { font-weight: 600; color: #0f172a; margin-top: 2px; }
-  
-  .btn-scan-again { width: 100%; padding: 14px; background: var(--navy); color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; margin-top: 16px; cursor: pointer; }
-  .warn-box { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 14px; border-radius: 8px; font-size: 13px; line-height: 1.45; }
-  footer { text-align: center; padding: 10px; font-size: 11px; color: #64748b; }
+
+  .bio-chip {
+    margin-top: 10px; padding: 7px 10px; border-radius: 6px; font-size: 0.78rem;
+    font-weight: 700; background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe;
+  }
+
+  .btn-rescan {
+    width: 100%; margin-top: 14px; padding: 12px; background: var(--primary); color: #fff;
+    border: none; border-radius: 8px; font-size: 0.95rem; font-weight: 700; cursor: pointer;
+  }
+
+  footer { text-align: center; padding: 10px; font-size: 0.72rem; color: #64748b; }
 </style>
 </head>
 <body>
 
 <header>
-  <h1>DIVISION URBAINE DES FINANCES</h1>
-  <p>VILLE DE KINSHASA • CONTRÔLE HORS-LIGNE</p>
+  <div class="header-top">
+    <div class="hdv-logo" title="Hôtel de Ville de Kinshasa">
+      <svg viewBox="0 0 64 64" width="38" height="38" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10 8 H54 V34 C54 48 32 58 32 58 C32 58 10 48 10 34 Z" fill="#007FFF" stroke="#d4af37" stroke-width="3"/>
+        <path d="M12 42 L52 16" stroke="#CE1021" stroke-width="7"/>
+        <path d="M12 42 L52 16" stroke="#F7D618" stroke-width="9" stroke-opacity="0.35"/>
+        <polygon points="21,14 23,19 28,19 24,22 25,27 21,24 17,27 18,22 14,19 19,19" fill="#F7D618"/>
+        <text x="32" y="48" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="bold" font-family="Arial">HDV-KIN</text>
+      </svg>
+    </div>
+    <div class="header-titles">
+      <h1>HÔTEL DE VILLE DE KINSHASA</h1>
+      <p>Division Urbaine des Finances • Vérification Officielle</p>
+    </div>
+    <span id="netBadge" class="net-badge">Vérif...</span>
+  </div>
 </header>
+<div class="tricolor-bar"><span></span><span></span><span></span></div>
+
+<div id="installBanner" class="banner">
+  <span id="installText">Installez l'application « DUF Vérif » pour les contrôles hors-ligne</span>
+  <button id="installBtn" onclick="triggerInstall()">Installer</button>
+</div>
+
+<div id="updateBanner" class="banner">
+  <span>Nouvelle mise à jour logicielle disponible !</span>
+  <button onclick="applyUpdate()">Mettre à jour</button>
+</div>
 
 <main>
-  <div id="scannerView">
-    <div id="reader"></div>
-    <div class="hint">
-      Visez le QR Code figurant sur la carte de service.<br>
-      <span class="status-badge">● Mode Hors-Ligne Sécurisé (ECDSA P-256)</span>
+  <!-- AVERTISSEMENT HORS-LIGNE : INVITATION À UTILISER L'APPLICATION -->
+  <div id="offlineNotice" class="offline-notice">
+    <h3>Téléphone actuellement hors-ligne (Sans connexion internet)</h3>
+    <p id="offlineMsg">
+      La vérification directe via l'appareil photo natif nécessite une connexion internet. 
+      <strong>Veuillez utiliser l'application installée « DUF Vérif »</strong> ci-dessous pour scanner la carte hors-ligne.
+    </p>
+    <button id="offlineInstallBtn" class="btn-app" onclick="triggerInstall()">Installer l'application DUF Vérif</button>
+  </div>
+
+  <!-- ÉCRAN CAMÉRA DE L'APPLICATION -->
+  <div id="scannerView" class="scanner-card">
+    <div class="video-box">
+      <video id="videoEl" playsinline autoplay muted></video>
+      <div class="scan-frame"><div class="scan-line"></div></div>
+    </div>
+    <div class="scan-hint">
+      <strong>Pointez la caméra vers le QR Code de la carte de service</strong>
+      <div id="engineStatus" class="engine-tag">Initialisation caméra Haute Définition...</div>
     </div>
   </div>
 
+  <!-- ÉCRAN RÉSULTAT DE VÉRIFICATION -->
   <div id="resultView" class="result-card">
-    <div id="resBanner" class="res-banner valid">
+    <div id="resHeader" class="res-header res-valid">
       <h2 id="resTitle">CARTE AUTHENTIQUE</h2>
-      <p id="resSub">Signature numérique officielle vérifiée</p>
+      <p id="resSubtitle">Signature cryptographique DUF Kinshasa validée</p>
     </div>
 
-    <div class="agent-body" id="validBody">
+    <div id="validDetails" class="agent-body">
       <div class="agent-top">
-        <img id="agPhoto" class="agent-photo" alt="Photo">
+        <img id="resPhoto" class="agent-photo" alt="Photo Agent">
         <div>
-          <div id="agCardNum" class="card-num-pill">N°001/DUF/2026</div>
-          <div id="agFullName" class="agent-name">NOM POST-NOM PRÉNOM</div>
-          <div id="agGrade" class="agent-grade">GRADE : ATA1</div>
+          <span id="resCardNum" class="card-num-badge">N°---/DUF/2026</span>
+          <div id="resFullName" class="agent-fullname">-</div>
+          <div id="resGradeMat" class="agent-grade">-</div>
         </div>
       </div>
 
       <div class="info-grid">
         <div class="info-row">
-          <div class="info-label">Matricule</div>
-          <div class="info-val" id="agMat">—</div>
+          <div class="info-lbl">Bureau / Organe d'affectation</div>
+          <div id="resBureau" class="info-val">-</div>
         </div>
         <div class="info-row">
-          <div class="info-label">Fonction</div>
-          <div class="info-val" id="agFunc">—</div>
+          <div class="info-lbl">Fonction exacte</div>
+          <div id="resFonction" class="info-val">-</div>
         </div>
         <div class="info-row">
-          <div class="info-label">Bureau d'affectation</div>
-          <div class="info-val" id="agBureau">—</div>
+          <div class="info-lbl">Adresse résidentielle</div>
+          <div id="resAdresse" class="info-val">-</div>
         </div>
         <div class="info-row">
-          <div class="info-label">Adresse de résidence</div>
-          <div class="info-val" id="agAddr">—</div>
-        </div>
-        <div class="info-row">
-          <div class="info-label">Date de délivrance</div>
-          <div class="info-val" id="agDate">—</div>
+          <div class="info-lbl">Date de délivrance</div>
+          <div id="resDate" class="info-val">-</div>
         </div>
       </div>
-      <button class="btn-scan-again" onclick="restartScanner()">Scanner une autre carte</button>
+
+      <div id="bioStatusChip" class="bio-chip">Module biométrique : Prêt pour enrôlement futur</div>
     </div>
 
-    <div class="agent-body" id="invalidBody" style="display:none;">
-      <div class="warn-box" id="invalidReason">
-        <b>ALERTE DE SÉCURITÉ :</b> Ce QR Code ne possède pas la signature cryptographique officielle de la Division Urbaine des Finances de Kinshasa ou ses données ont été falsifiées.
-      </div>
-      <button class="btn-scan-again" onclick="restartScanner()">Nouveau contrôle</button>
+    <div id="invalidDetails" class="agent-body" style="display:none; text-align:center;">
+      <p id="invalidReason" style="color:#991b1b; font-weight:700; font-size:0.92rem;">
+        Ce code ne correspond pas aux clés officielles de la Division Urbaine des Finances.
+      </p>
+    </div>
+
+    <div style="padding: 0 16px 16px;">
+      <button class="btn-rescan" onclick="restartScanner()">Nouveau contrôle</button>
     </div>
   </div>
 </main>
 
-<footer>DUF Kinshasa • Application Officielle d'Authentification</footer>
+<footer>
+  DUF Kinshasa • Portail Officiel d'Authentification (v17)
+</footer>
 
 <script>
-// REMPLACER null CI-DESSOUS PAR VOTRE CLÉ PUBLIQUE COPIÉE DEPUIS generateur.html
-const DUF_PUBLIC_KEY = {"kty":"EC","crv":"P-256","x":"iS2Jrcb-ZSZVKF3kEKJ4snOJp4VF-ojlb33Em15Y8kA","y":"e2Jg3lpEXKLR0vQNgn9cNfC7fjhQFH84zyi-0Fpd4QY","ext":true,"key_ops":["verify"]};
+// =========================================================================
+// CLÉ PUBLIQUE OFFICIELLE DE VÉRIFICATION DUF KINSHASA
+// =========================================================================
+const DUF_CONFIG = {
+  publicKey: {"kty":"EC","crv":"P-256","x":"iS2Jrcb-ZSZVKF3kEKJ4snOJp4VF-ojlb33Em15Y8kA","y":"e2Jg3lpEXKLR0vQNgn9cNfC7fjhQFH84zyi-0Fpd4QY","ext":true,"key_ops":["verify"]}
+};
 
-let html5QrCode = null;
-let isScanning = false;
+let videoStream = null;
+let scanActive = false;
+let barcodeDetector = null;
+let offCanvas = document.createElement("canvas");
+let offCtx = offCanvas.getContext("2d", { willReadFrequently: true });
+let deferredPrompt = null;
+let waitingWorker = null;
+let revokedCards = new Set();
 
-function base64UrlToArrayBuffer(b64url) {
-  let b64 = b64url.replace(/-/g, '+').replace(/_/g, '/');
-  while (b64.length % 4) b64 += '=';
+const isStandaloneApp = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const isEmbed = new URLSearchParams(window.location.search).get("embed") === "1";
+if (isEmbed) document.body.classList.add("embed-mode");
+
+// --- VÉRIFICATION RÉELLE DE CONNEXION INTERNET EN LIGNE ---
+async function checkRealOnlineConnection() {
+  if (!navigator.onLine) return false;
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3500);
+    const resp = await fetch("./manifest.json?ping=" + Date.now(), {
+      cache: "no-store",
+      signal: controller.signal
+    });
+    clearTimeout(timer);
+    return resp.ok;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function syncRevocationList(online) {
+  try {
+    const cached = JSON.parse(localStorage.getItem("duf_revoked_list") || "[]");
+    revokedCards = new Set(cached);
+    if (!online) return;
+    const res = await fetch("./revocation.json?t=" + Date.now(), { cache: "no-store" });
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data.revoked)) {
+        revokedCards = new Set(data.revoked.map(s => String(s).trim().toUpperCase()));
+        localStorage.setItem("duf_revoked_list", JSON.stringify([...revokedCards]));
+      }
+    }
+  } catch (e) {}
+}
+
+function updateNetworkUI(online) {
+  const badge = document.getElementById("netBadge");
+  const offlineNotice = document.getElementById("offlineNotice");
+  const offlineInstallBtn = document.getElementById("offlineInstallBtn");
+
+  if (online) {
+    badge.textContent = "EN LIGNE";
+    badge.className = "net-badge net-online";
+    offlineNotice.style.display = "none";
+  } else {
+    badge.textContent = "HORS-LIGNE";
+    badge.className = "net-badge net-offline";
+    offlineNotice.style.display = "block";
+    if (isStandaloneApp) {
+      document.getElementById("offlineMsg").innerHTML =
+        "Mode Hors-Ligne actif dans l'application <strong>DUF Vérif</strong>. Vous pouvez scanner directement les cartes ci-dessous.";
+      offlineInstallBtn.style.display = "none";
+    }
+  }
+}
+
+window.addEventListener("online", async () => {
+  const ok = await checkRealOnlineConnection();
+  updateNetworkUI(ok);
+  await syncRevocationList(ok);
+});
+window.addEventListener("offline", () => updateNetworkUI(false));
+
+// --- INSTALLATION PWA & MISES À JOUR LOGICIELLES ---
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if (!isEmbed) document.getElementById("installBanner").style.display = "flex";
+});
+
+async function triggerInstall() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    document.getElementById("installBanner").style.display = "none";
+  } else {
+    alert("Pour installer l'application DUF Vérif :
+• Sur iPhone (Safari) : touchez l'icône Partager en bas, puis « Sur l'écran d'accueil ».
+• Sur Android (Chrome) : touchez le menu (⋮) en haut à droite, puis « Installer l'application ».");
+  }
+}
+
+const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+if (isIos && !isStandaloneApp && !isEmbed) {
+  document.getElementById("installText").textContent = "Pour contrôles hors-ligne : Partager > Sur l'écran d'accueil";
+  document.getElementById("installBtn").textContent = "Aide";
+  document.getElementById("installBanner").style.display = "flex";
+}
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js").then((reg) => {
+    reg.addEventListener("updatefound", () => {
+      const newWorker = reg.installing;
+      newWorker.addEventListener("statechange", () => {
+        if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
+          waitingWorker = newWorker;
+          document.getElementById("updateBanner").style.display = "flex";
+        }
+      });
+    });
+  }).catch(() => {});
+}
+
+function applyUpdate() {
+  if (waitingWorker) waitingWorker.postMessage({ type: "SKIP_WAITING" });
+  window.location.reload();
+}
+
+// --- UTILITAIRES CRYPTOGRAPHIQUES ECDSA P-256 ---
+function base64UrlToBytes(b64url) {
+  let b64 = b64url.replace(/-/g, "+").replace(/_/g, "/");
+  while (b64.length % 4) b64 += "=";
   const bin = atob(b64);
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return bytes.buffer;
+  return bytes;
 }
 
-async function verifyQRContent(rawText) {
-  if (!DUF_PUBLIC_KEY) {
-    return { valid: false, reason: "Clé publique DUF non configurée dans l'application (DUF_PUBLIC_KEY = null)." };
-  }
+async function verifyEcdsaSignature(dataStr, sigB64Url) {
+  if (!DUF_CONFIG.publicKey) return false;
+  const pubKey = await crypto.subtle.importKey(
+    "jwk", DUF_CONFIG.publicKey, { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]
+  );
+  const enc = new TextEncoder().encode(dataStr);
+  const sigBytes = base64UrlToBytes(sigB64Url);
+  return await crypto.subtle.verify(
+    { name: "ECDSA", hash: { name: "SHA-256" } }, pubKey, sigBytes, enc
+  );
+}
 
-  let payloadPart = "";
-  let sigPart = "";
-
-  if (rawText.includes("DUF-AUTH:")) {
-    const afterPrefix = rawText.split("DUF-AUTH:")[1];
-    const lastPipe = afterPrefix.lastIndexOf("|");
-    if (lastPipe === -1) return { valid: false, reason: "Structure de signature absente." };
-    payloadPart = afterPrefix.substring(0, lastPipe);
-    sigPart = afterPrefix.substring(lastPipe + 1).trim();
-  } else if (rawText.startsWith("DUF3|")) {
-    const parts = rawText.split("|");
-    if (parts.length < 3) return { valid: false, reason: "Format DUF3 incomplet." };
-    payloadPart = parts[1];
-    sigPart = parts[2].trim();
-  } else {
-    return { valid: false, reason: "Ce QR Code n'appartient pas au système officiel de la Division Urbaine des Finances." };
-  }
+// --- TRAITEMENT DES DONNÉES QR (VIA URL CAMÉRA NATIVE OU SCANNER INTÉGRÉ) ---
+async function processQrPayload(rawText, fromDirectUrl = false) {
+  scanActive = false;
+  if (navigator.vibrate) navigator.vibrate(70);
 
   try {
-    const pubKey = await window.crypto.subtle.importKey(
-      "jwk", DUF_PUBLIC_KEY, { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]
-    );
-    const sigBuf = base64UrlToArrayBuffer(sigPart);
-    const dataBuf = new TextEncoder().encode(payloadPart);
-    const isOk = await window.crypto.subtle.verify(
-      { name: "ECDSA", hash: { name: "SHA-256" } }, pubKey, sigBuf, dataBuf
-    );
-    if (!isOk) {
-      return { valid: false, reason: "SIGNATURE INVALIDE : Les données de la carte ont été modifiées ou falsifiées." };
+    let payloadSegment = rawText.trim();
+    if (payloadSegment.includes("#")) {
+      payloadSegment = payloadSegment.split("#")[1];
     }
-    return { valid: true, data: JSON.parse(payloadPart) };
-  } catch (e) {
-    return { valid: false, reason: "Erreur de décodage cryptographique : " + e.message };
-  }
-}
 
-function showResult(res) {
-  document.getElementById('scannerView').style.display = 'none';
-  document.getElementById('resultView').style.display = 'block';
-  const banner = document.getElementById('resBanner');
+    let jsonPayloadStr = null;
+    let signatureB64 = null;
 
-  if (res.valid) {
-    const d = res.data;
-    banner.className = "res-banner valid";
-    document.getElementById('resTitle').textContent = "CARTE AUTHENTIQUE";
-    document.getElementById('resSub').textContent = "Signature cryptographique DUF vérifiée";
-    document.getElementById('validBody').style.display = 'block';
-    document.getElementById('invalidBody').style.display = 'none';
-
-    document.getElementById('agCardNum').textContent = d.c || "—";
-    document.getElementById('agFullName').textContent = `${d.n || ''} ${d.pn || ''} ${d.pr || ''}`.trim();
-    document.getElementById('agGrade').textContent = `GRADE : ${d.g || '—'}`;
-    document.getElementById('agMat').textContent = d.m || "—";
-    document.getElementById('agFunc').textContent = d.f || "—";
-    document.getElementById('agBureau').textContent = d.b || "—";
-    document.getElementById('agAddr').textContent = d.a || "Non renseignée";
-    document.getElementById('agDate').textContent = d.d || "—";
-
-    const imgEl = document.getElementById('agPhoto');
-    if (d.p && d.p.startsWith("data:image")) {
-      imgEl.src = d.p;
-      imgEl.style.display = "block";
+    // Format v17 URL directe : DUF-VERIF:<json>|<sig>
+    if (payloadSegment.startsWith("DUF-VERIF:")) {
+      const body = payloadSegment.substring("DUF-VERIF:".length);
+      const sepIdx = body.lastIndexOf("|");
+      if (sepIdx === -1) throw new Error("Signature manquante.");
+      jsonPayloadStr = decodeURIComponent(body.substring(0, sepIdx));
+      signatureB64 = body.substring(sepIdx + 1);
+    }
+    // Format v11-v15 : DUF-AUTH:<json>|<sig>
+    else if (payloadSegment.includes("DUF-AUTH:")) {
+      const body = payloadSegment.split("DUF-AUTH:")[1];
+      const sepIdx = body.lastIndexOf("|");
+      if (sepIdx === -1) throw new Error("Signature manquante.");
+      jsonPayloadStr = body.substring(0, sepIdx);
+      signatureB64 = body.substring(sepIdx + 1);
+    }
+    // Formats antérieurs DUF3 / DUF4
+    else if (payloadSegment.includes("DUF3|") || payloadSegment.includes("DUF4|")) {
+      const marker = payloadSegment.includes("DUF4|") ? "DUF4|" : "DUF3|";
+      const body = payloadSegment.split(marker)[1];
+      const sepIdx = body.lastIndexOf("|");
+      jsonPayloadStr = body.substring(0, sepIdx);
+      signatureB64 = body.substring(sepIdx + 1);
     } else {
-      imgEl.style.display = "none";
+      return showInvalidResult("Ce QR Code n'appartient pas au système officiel de la DUF Kinshasa.");
     }
-  } else {
-    banner.className = "res-banner invalid";
-    document.getElementById('resTitle').textContent = "DOCUMENT NON RECONNU";
-    document.getElementById('resSub').textContent = "Échec de l'authentification";
-    document.getElementById('validBody').style.display = 'none';
-    document.getElementById('invalidBody').style.display = 'block';
-    document.getElementById('invalidReason').innerHTML = `<b>ALERTE DE SÉCURITÉ :</b> ${res.reason}`;
+
+    const isValid = await verifyEcdsaSignature(jsonPayloadStr, signatureB64);
+    if (!isValid) {
+      return showInvalidResult("ALERTE FALSIFICATION : La signature numérique de cette carte est invalide.");
+    }
+
+    const data = JSON.parse(jsonPayloadStr);
+    showValidResult(data, fromDirectUrl);
+  } catch (err) {
+    showInvalidResult("Échec de lecture du titre : " + err.message);
   }
 }
 
-async function startScanner() {
-  if (isScanning) return;
-  html5QrCode = new Html5Qrcode("reader");
+function showValidResult(data, fromDirectUrl) {
+  document.getElementById("scannerView").style.display = "none";
+  const resCard = document.getElementById("resultView");
+  resCard.style.display = "block";
+
+  const cardNum = (data.c || "").toUpperCase();
+  const isRevoked = revokedCards.has(cardNum);
+
+  const header = document.getElementById("resHeader");
+  if (isRevoked) {
+    header.className = "res-header res-revoked";
+    document.getElementById("resTitle").textContent = "CARTE RÉVOQUÉE / SUSPENDUE";
+    document.getElementById("resSubtitle").textContent = "Ce titre a été invalidé par l'Administration";
+  } else {
+    header.className = "res-header res-valid";
+    document.getElementById("resTitle").textContent = "CARTE AUTHENTIQUE";
+    document.getElementById("resSubtitle").textContent = fromDirectUrl
+      ? "Contrôle officiel en ligne • DUF Kinshasa"
+      : "Signature cryptographique DUF Kinshasa validée";
+  }
+
+  document.getElementById("validDetails").style.display = "block";
+  document.getElementById("invalidDetails").style.display = "none";
+
+  document.getElementById("resCardNum").textContent = data.c || "N° NON SPÉCIFIÉ";
+  document.getElementById("resFullName").textContent = `${data.n || ""} ${data.p || ""} ${data.pr || ""}`.trim();
+  document.getElementById("resGradeMat").textContent = `Grade : ${data.g || "-"} • Matricule : ${data.m || "-"}`;
+  document.getElementById("resBureau").textContent = data.b || "-";
+  document.getElementById("resFonction").textContent = data.f || "-";
+  document.getElementById("resAdresse").textContent = data.a || "-";
+  document.getElementById("resDate").textContent = data.d || "-";
+
+  const photoEl = document.getElementById("resPhoto");
+  if (data.ph && data.ph.startsWith("data:image")) {
+    photoEl.src = data.ph;
+    photoEl.style.display = "block";
+  } else {
+    photoEl.style.display = "none";
+  }
+
+  const bioChip = document.getElementById("bioStatusChip");
+  if (data.bio) {
+    bioChip.textContent = "Empreinte digitale : ENRÔLÉE & SIGNÉE";
+    bioChip.style.background = "#dcfce7";
+    bioChip.style.color = "#166534";
+  } else {
+    bioChip.textContent = "Module biométrique : Prêt pour enrôlement futur";
+    bioChip.style.background = "#eff6ff";
+    bioChip.style.color = "#1e40af";
+  }
+
+  // Nettoyer le fragment d'URL après affichage pour éviter toute fuite dans l'historique
+  if (window.location.hash) {
+    history.replaceState(null, "", window.location.pathname + window.location.search);
+  }
+}
+
+function showInvalidResult(reason) {
+  document.getElementById("scannerView").style.display = "none";
+  const resCard = document.getElementById("resultView");
+  resCard.style.display = "block";
+
+  const header = document.getElementById("resHeader");
+  header.className = "res-header res-invalid";
+  document.getElementById("resTitle").textContent = "DOCUMENT NON RECONNU";
+  document.getElementById("resSubtitle").textContent = "Contrôle d'authenticité négatif";
+
+  document.getElementById("validDetails").style.display = "none";
+  document.getElementById("invalidDetails").style.display = "block";
+  document.getElementById("invalidReason").textContent = reason;
+}
+
+// --- MOTEUR CAMÉRA INTÉGRÉ (POUR APPLICATION HORS-LIGNE & ANCIENS CODES) ---
+async function initCamera() {
+  const statusEl = document.getElementById("engineStatus");
   try {
-    await html5QrCode.start(
-      { facingMode: "environment" },
-      { fps: 12, qrbox: { width: 250, height: 250 } },
-      async (decodedText) => {
-        if (isScanning) {
-          isScanning = false;
-          await html5QrCode.stop();
-          const result = await verifyQRContent(decodedText);
-          showResult(result);
-        }
+    if ("BarcodeDetector" in window) {
+      const formats = await BarcodeDetector.getSupportedFormats();
+      if (formats.includes("qr_code")) {
+        barcodeDetector = new BarcodeDetector({ formats: ["qr_code"] });
+      }
+    }
+
+    videoStream = await navigator.mediaDevices.getUserMedia({
+      video: {
+        facingMode: { ideal: "environment" },
+        width: { ideal: 1920 },
+        height: { ideal: 1080 }
       },
-      () => {}
-    );
-    isScanning = true;
+      audio: false
+    });
+
+    const video = document.getElementById("videoEl");
+    video.srcObject = videoStream;
+    await video.play();
+
+    statusEl.textContent = "Caméra prête • Lecture automatique";
+    scanActive = true;
+    requestAnimationFrame(scanLoop);
   } catch (err) {
-    document.getElementById('reader').innerHTML = `<div style="padding:20px;text-align:center;color:#fca5a5;">Autorisez l'accès à la caméra dans votre navigateur pour scanner.<br><small>${err}</small></div>`;
+    statusEl.textContent = "Autorisez l'accès à la caméra pour scanner depuis l'application.";
+  }
+}
+
+async function scanLoop() {
+  if (!scanActive) return;
+  const video = document.getElementById("videoEl");
+
+  if (video.readyState === video.HAVE_ENOUGH_DATA) {
+    try {
+      if (barcodeDetector) {
+        const barcodes = await barcodeDetector.detect(video);
+        if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
+          return processQrPayload(barcodes[0].rawValue, false);
+        }
+      }
+      const vw = video.videoWidth;
+      const vh = video.videoHeight;
+      if (vw > 0 && vh > 0) {
+        const size = Math.min(vw, vh, 1080);
+        offCanvas.width = size;
+        offCanvas.height = size;
+        offCtx.drawImage(video, (vw - size) / 2, (vh - size) / 2, size, size, 0, 0, size, size);
+        const imgData = offCtx.getImageData(0, 0, size, size);
+        const code = jsQR(imgData.data, size, size, { inversionAttempts: "dontInvert" });
+        if (code && code.data) {
+          return processQrPayload(code.data, false);
+        }
+      }
+    } catch (e) {}
+  }
+  if (scanActive) {
+    setTimeout(() => requestAnimationFrame(scanLoop), 130);
   }
 }
 
 function restartScanner() {
-  document.getElementById('resultView').style.display = 'none';
-  document.getElementById('scannerView').style.display = 'block';
-  startScanner();
+  document.getElementById("resultView").style.display = "none";
+  document.getElementById("scannerView").style.display = "block";
+  if (!videoStream) {
+    initCamera();
+  } else {
+    scanActive = true;
+    requestAnimationFrame(scanLoop);
+  }
 }
 
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
-  });
-}
+// --- DÉMARRAGE HYBRIDE ---
+window.addEventListener("DOMContentLoaded", async () => {
+  const isOnline = await checkRealOnlineConnection();
+  updateNetworkUI(isOnline);
+  await syncRevocationList(isOnline);
 
-window.onload = startScanner;
+  const hash = window.location.hash;
+  if (hash && hash.length > 5) {
+    // Le scan vient d'un appareil photo natif ouvrant l'URL : exigé EN LIGNE uniquement
+    if (!isOnline && !isStandaloneApp) {
+      showInvalidResult(
+        "CONNEXION INTERNET REQUISE : Le scan direct par l'appareil photo du téléphone nécessite une connexion en ligne. " +
+        "Si vous êtes hors-ligne, veuillez ouvrir l'application installée « DUF Vérif » sur votre écran d'accueil."
+      );
+      return;
+    }
+    await processQrPayload(hash, true);
+  } else {
+    initCamera();
+  }
+});
 </script>
 </body>
 </html>
