@@ -1,234 +1,138 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>DUF Vérif — Division Urbaine des Finances de Kinshasa</title>
-<link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#0f294a">
-<style>
-  :root {
-    --navy: #0f294a;
-    --navy-light: #1a3d6b;
-    --blue-cd: #007FFF;
-    --yellow-cd: #F7D618;
-    --red-cd: #CE1021;
-    --green-ok: #107c41;
-    --bg: #f1f5f9;
-    --text: #1e293b;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
-  body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DUF Vérif — Division Urbaine des Finances de Kinshasa</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0b2545" />
+  <style>
+    :root {
+      --navy: #0b2545;
+      --navy-light: #13315c;
+      --green: #16a34a;
+      --red: #dc2626;
+      --amber: #d97706;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+    
+    /* Header officiel verrouillé */
+    header { background: var(--navy); color: #fff; position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+    .header-inner { max-width: 640px; margin: 0 auto; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .logo-wrap { width: 46px; height: 46px; border-radius: 50%; background: #fff; padding: 2px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .logo-wrap img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; }
+    .titles { text-align: center; flex: 1; }
+    .titles .sub { font-size: 10.5px; letter-spacing: 0.4px; opacity: 0.9; text-transform: uppercase; font-weight: 600; line-height: 1.2; }
+    .titles .main { font-size: 17px; font-weight: 800; letter-spacing: 0.3px; text-transform: uppercase; margin-top: 2px; line-height: 1.15; }
+    .status-pill { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--green); color: #fff; white-space: nowrap; }
+    .status-pill.offline { background: var(--amber); }
+    .tricolor { display: flex; height: 5px; width: 100%; }
+    .tricolor div:nth-child(1) { flex: 1; background: #007fff; }
+    .tricolor div:nth-child(2) { flex: 1; background: #f7d618; }
+    .tricolor div:nth-child(3) { flex: 1; background: #ce1021; }
 
-  header {
-    background: var(--navy);
-    color: #fff;
-    box-shadow: 0 3px 10px rgba(0,0,0,0.18);
-  }
-  .header-inner {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px 14px;
-    gap: 10px;
-  }
-  .logo-wrap {
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    background: #fff;
-    padding: 2px;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-  }
-  .logo-wrap img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; }
-  .header-titles { flex: 1; text-align: center; }
-  .sub-title { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.6px; color: #cbd5e1; font-weight: 600; }
-  .main-title { font-size: 16.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; color: #fff; line-height: 1.15; margin-top: 2px; }
-  .status-badge {
-    font-size: 10px;
-    font-weight: 700;
-    padding: 4px 8px;
-    border-radius: 12px;
-    background: #16a34a;
-    color: #fff;
-    white-space: nowrap;
-  }
-  .status-badge.offline { background: #d97706; }
-  .tricolor { display: flex; height: 5px; width: 100%; }
-  .tricolor div:nth-child(1) { flex: 1; background: var(--blue-cd); }
-  .tricolor div:nth-child(2) { flex: 1; background: var(--yellow-cd); }
-  .tricolor div:nth-child(3) { flex: 1; background: var(--red-cd); }
+    body.embed header, body.embed footer { display: none; }
 
-  body.embed-mode header, body.embed-mode footer { display: none; }
+    main { flex: 1; max-width: 560px; width: 100%; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
 
-  main { flex: 1; max-width: 500px; width: 100%; margin: 0 auto; padding: 14px; }
+    /* Scanner View */
+    .scanner-box { background: var(--card); border-radius: 16px; padding: 16px; box-shadow: 0 4px 14px rgba(15,23,42,0.08); text-align: center; }
+    .scanner-box h2 { font-size: 16px; color: var(--navy); margin-bottom: 6px; }
+    .scanner-box p { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+    .video-frame { position: relative; width: 100%; aspect-ratio: 1/1; max-height: 360px; background: #000; border-radius: 12px; overflow: hidden; margin: 0 auto; }
+    video { width: 100%; height: 100%; object-fit: cover; }
+    .reticle { position: absolute; inset: 16%; border: 3px solid #38bdf8; border-radius: 14px; box-shadow: 0 0 0 9999px rgba(0,0,0,0.42); pointer-events: none; }
 
-  .card {
-    background: #fff;
-    border-radius: 14px;
-    padding: 16px;
-    box-shadow: 0 4px 16px rgba(15, 41, 74, 0.08);
-    margin-bottom: 14px;
-  }
+    /* Result Views */
+    .alert-banner { border-radius: 14px; padding: 18px 16px; text-align: center; color: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
+    .alert-banner.valid { background: var(--green); }
+    .alert-banner.invalid { background: var(--red); }
+    .alert-banner.revoked { background: #7f1d1d; }
+    .alert-banner.warning { background: var(--amber); }
+    .alert-banner h2 { font-size: 18px; font-weight: 800; letter-spacing: 0.4px; margin-bottom: 4px; text-transform: uppercase; }
+    .alert-banner p { font-size: 13.5px; opacity: 0.95; }
 
-  .scanner-box {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    background: #0b1320;
-    border-radius: 12px;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  video { width: 100%; height: 100%; object-fit: cover; }
-  .scan-frame {
-    position: absolute;
-    width: 72%;
-    height: 72%;
-    border: 3px solid rgba(247, 214, 24, 0.9);
-    border-radius: 16px;
-    box-shadow: 0 0 0 9999px rgba(0,0,0,0.42);
-    pointer-events: none;
-  }
-  .scan-hint { text-align: center; font-size: 13px; color: #475569; margin-top: 10px; font-weight: 500; }
+    .agent-card { background: var(--card); border-radius: 16px; padding: 18px; box-shadow: 0 4px 14px rgba(15,23,42,0.08); }
+    .agent-top { display: flex; align-items: center; gap: 14px; padding-bottom: 14px; border-bottom: 1px solid #e2e8f0; margin-bottom: 14px; }
+    .agent-photo { width: 82px; height: 100px; border-radius: 10px; object-fit: cover; border: 2px solid var(--navy); background: #e2e8f0; flex-shrink: 0; }
+    .agent-identity .card-num { display: inline-block; background: #eff6ff; color: var(--navy); font-weight: 800; font-size: 13px; padding: 3px 8px; border-radius: 6px; border: 1px solid #bfdbfe; margin-bottom: 6px; }
+    .agent-identity h3 { font-size: 17px; font-weight: 800; color: var(--text); line-height: 1.25; }
+    .agent-identity .grade-tag { font-size: 13px; font-weight: 700; color: var(--navy-light); margin-top: 3px; }
 
-  .btn {
-    width: 100%;
-    padding: 12px;
-    border: none;
-    border-radius: 10px;
-    font-size: 14px;
-    font-weight: 700;
-    cursor: pointer;
-    margin-top: 10px;
-    transition: opacity 0.2s;
-  }
-  .btn-primary { background: var(--navy); color: #fff; }
-  .btn-secondary { background: #e2e8f0; color: var(--navy); }
+    .info-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .info-row { display: flex; justify-content: space-between; gap: 10px; padding: 8px 10px; background: #f8fafc; border-radius: 8px; font-size: 13.5px; }
+    .info-row .lbl { color: var(--muted); font-weight: 600; }
+    .info-row .val { color: var(--text); font-weight: 700; text-align: right; }
 
-  .banner-ok {
-    background: var(--green-ok);
-    color: #fff;
-    padding: 14px;
-    border-radius: 12px 12px 0 0;
-    text-align: center;
-  }
-  .banner-ok h2 { font-size: 16px; font-weight: 800; letter-spacing: 0.4px; }
-  .banner-ok p { font-size: 12px; opacity: 0.92; margin-top: 2px; }
+    .btn { width: 100%; padding: 14px; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; background: var(--navy); color: #fff; transition: opacity 0.2s; }
+    .btn:active { opacity: 0.85; }
+    .btn-secondary { background: #e2e8f0; color: var(--text); margin-top: 8px; }
 
-  .banner-err {
-    background: var(--red-cd);
-    color: #fff;
-    padding: 18px;
-    border-radius: 12px;
-    text-align: center;
-  }
-  .banner-err h2 { font-size: 17px; font-weight: 800; margin-bottom: 6px; }
-  .banner-err p { font-size: 13px; line-height: 1.4; }
-
-  .banner-warn {
-    background: #d97706;
-    color: #fff;
-    padding: 18px;
-    border-radius: 12px;
-    text-align: center;
-  }
-
-  .agent-sheet {
-    border: 2px solid var(--green-ok);
-    border-top: none;
-    border-radius: 0 0 12px 12px;
-    padding: 16px;
-    background: #fff;
-  }
-  .photo-area {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin-bottom: 14px;
-  }
-  .agent-photo {
-    width: 124px;
-    height: 150px;
-    object-fit: cover;
-    border-radius: 10px;
-    border: 3px solid var(--navy);
-    background: #e2e8f0;
-  }
-  .photo-tag {
-    font-size: 10.5px;
-    font-weight: 700;
-    color: var(--green-ok);
-    margin-top: 5px;
-    background: #dcfce7;
-    padding: 2px 8px;
-    border-radius: 8px;
-  }
-  .card-num-pill {
-    background: var(--navy);
-    color: #fff;
-    font-weight: 800;
-    font-size: 15px;
-    text-align: center;
-    padding: 8px;
-    border-radius: 8px;
-    margin-bottom: 12px;
-    letter-spacing: 0.5px;
-  }
-  .info-row {
-    display: flex;
-    justify-content: space-between;
-    padding: 8px 0;
-    border-bottom: 1px solid #e2e8f0;
-    font-size: 13.5px;
-    gap: 10px;
-  }
-  .info-row:last-child { border-bottom: none; }
-  .info-label { color: #64748b; font-weight: 600; flex-shrink: 0; }
-  .info-val { color: #0f172a; font-weight: 700; text-align: right; }
-
-  footer { text-align: center; font-size: 11px; color: #64748b; padding: 12px; }
-  .hidden { display: none !important; }
-</style>
+    footer { text-align: center; padding: 12px; font-size: 11.5px; color: var(--muted); }
+    .hidden { display: none !important; }
+  </style>
 </head>
 <body>
 
 <header>
   <div class="header-inner">
     <div class="logo-wrap">
-      <img src="./logo.png" alt="Logo" onerror="this.style.display='none'">
+      <img id="headerLogo" src="./logo.png" alt="Logo Hôtel de Ville de Kinshasa" onerror="this.style.display='none'" />
     </div>
-    <div class="header-titles">
-      <div class="sub-title">Rép. Dém. du Congo • Hôtel de Ville de Kinshasa</div>
-      <div class="main-title">Division Urbaine des Finances</div>
+    <div class="titles">
+      <div class="sub">RÉP. DÉM. DU CONGO • HÔTEL DE VILLE DE KINSHASA</div>
+      <div class="main">DIVISION URBAINE DES FINANCES</div>
     </div>
-    <div id="netBadge" class="status-badge">EN LIGNE</div>
+    <div id="netBadge" class="status-pill">EN LIGNE</div>
   </div>
   <div class="tricolor"><div></div><div></div><div></div></div>
 </header>
 
 <main>
-  <div id="offlineNotice" class="card hidden" style="border-left: 4px solid #d97706; background: #fffbeb;">
-    <strong style="color:#b45309; font-size:13.5px;">Mode Hors-Ligne détecté</strong>
-    <p style="font-size:12.5px; color:#78350f; margin-top:4px;">Vous n'êtes pas connecté à internet. Utilisez le scanner intégré de l'application <strong>« DUF Vérif »</strong> ci-dessous pour contrôler les cartes hors-ligne.</p>
-  </div>
-
-  <div id="scannerView" class="card">
-    <div class="scanner-box">
+  <!-- Écran Scanner -->
+  <section id="scannerView" class="scanner-box">
+    <h2>Contrôle d'Authenticité</h2>
+    <p id="scanHint">Placez le QR Code de la carte de service dans le cadre.</p>
+    <div class="video-frame">
       <video id="video" playsinline muted></video>
-      <div class="scan-frame"></div>
+      <div class="reticle"></div>
     </div>
-    <p id="scanStatus" class="scan-hint">Placez le QR Code de la carte de service dans le cadre...</p>
-    <button id="startCamBtn" class="btn btn-primary hidden" onclick="startCamera()">Activer la caméra</button>
-  </div>
+    <button id="startCamBtn" class="btn hidden" style="margin-top:12px;">Activer la caméra</button>
+  </section>
 
-  <div id="resultView" class="hidden"></div>
+  <!-- Écran Résultat -->
+  <section id="resultView" class="hidden">
+    <div id="alertBanner" class="alert-banner valid">
+      <h2 id="alertTitle">CARTE DE SERVICE AUTHENTIQUE</h2>
+      <p id="alertDesc">Signature cryptographique officielle vérifiée.</p>
+    </div>
+
+    <div id="agentCard" class="agent-card hidden" style="margin-top:14px;">
+      <div class="agent-top">
+        <img id="agentPhoto" class="agent-photo" src="" alt="Photo Agent" />
+        <div class="agent-identity">
+          <div id="resCardNum" class="card-num">N°---/DUF/2026</div>
+          <h3 id="resFullName">NOM POSTNOM PRÉNOM</h3>
+          <div id="resGrade" class="grade-tag">GRADE</div>
+        </div>
+      </div>
+      <div class="info-grid">
+        <div class="info-row"><span class="lbl">Matricule</span><span id="resMat" class="val">—</span></div>
+        <div class="info-row"><span class="lbl">Bureau / Service</span><span id="resBureau" class="val">—</span></div>
+        <div class="info-row"><span class="lbl">Fonction</span><span id="resFonction" class="val">—</span></div>
+        <div class="info-row"><span class="lbl">Adresse</span><span id="resAdresse" class="val">—</span></div>
+        <div class="info-row"><span class="lbl">Date d'émission</span><span id="resDate" class="val">—</span></div>
+        <div class="info-row"><span class="lbl">Empreinte Photo</span><span id="resPhotoStatus" class="val">—</span></div>
+      </div>
+    </div>
+
+    <button id="scanAgainBtn" class="btn" style="margin-top:14px;">Scanner une autre carte</button>
+  </section>
 </main>
 
 <footer>
@@ -237,62 +141,43 @@
 
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <script>
+// =========================================================================
+// CONFIGURATION OFFICIELLE — DUF KINSHASA
+// =========================================================================
 const DUF_CONFIG = {
-  // COLLER VOTRE CLÉ PUBLIQUE ICI À LA PLACE DE null :
-  publicKey: {"crv":"P-256","ext":true,"key_ops":["verify"],"kty":"EC","x":"4zNYfBc2FTN6d2saj4Cql2dw4eS8qn5F2CI_DlKepDw","y":"xGCLFnI8l4UZcn0_E6TYG5pmF6U4uMg_7emvmECXAwc"}
+  // REMPLACER null PAR VOTRE CLÉ PUBLIQUE COPIÉE DEPUIS generateur.html :
+  publicKey: {"crv":"P-256","ext":true,"key_ops":["verify"],"kty":"EC","x":"cgLrkzergrNVqRkDc_ALnxpMDqsr2anPz3MgzCbPeYU","y":"9pD7fEvNAmcbc0gqK5Ek6-dyaPxuJZbozd9DJWGieng"}
 };
 
-if (new URLSearchParams(window.location.search).get('embed') === '1') {
-  document.body.classList.add('embed-mode');
-}
-
+// Purge des anciens caches bloqués
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.getRegistrations().then(regs => {
-    regs.forEach(r => r.unregister());
+    for (let r of regs) r.unregister();
   });
 }
 
-function updateNetworkStatus() {
-  const badge = document.getElementById('netBadge');
-  const notice = document.getElementById('offlineNotice');
+if (new URLSearchParams(window.location.search).get('embed') === '1') {
+  document.body.classList.add('embed');
+}
+
+// Statut réseau
+const netBadge = document.getElementById('netBadge');
+function updateNetStatus() {
   if (navigator.onLine) {
-    badge.textContent = 'EN LIGNE';
-    badge.classList.remove('offline');
-    notice.classList.add('hidden');
+    netBadge.textContent = 'EN LIGNE';
+    netBadge.classList.remove('offline');
   } else {
-    badge.textContent = 'HORS-LIGNE';
-    badge.classList.add('offline');
-    notice.classList.remove('hidden');
+    netBadge.textContent = 'HORS LIGNE';
+    netBadge.classList.add('offline');
   }
 }
-window.addEventListener('online', updateNetworkStatus);
-window.addEventListener('offline', updateNetworkStatus);
-updateNetworkStatus();
+window.addEventListener('online', updateNetStatus);
+window.addEventListener('offline', updateNetStatus);
+updateNetStatus();
 
-const BUREAUX = {
-  "001": "Chef de Division Urbaine (CD)",
-  "310": "B 310 — Bureau de la Division Urbaine",
-  "311": "B 311 — Secrétariat de la Division",
-  "312": "B 312 — Ressources Humaines",
-  "313": "B 313 — Gestion Adm. et Financière",
-  "314": "B 314 — Études et Planification",
-  "315": "B 315 — Archives et NTIC",
-  "316": "B 316 — Réglementation Financière",
-  "317": "B 317 — Audit et Contrôle de Gestion",
-  "318": "B 318 — Préparation Loi Reddition Comptes",
-  "319": "B 319 — Trésor et Comptabilité Provinciale"
-};
-
-const GRADES = {
-  "CD": "Chef de Division",
-  "CB": "Chef de Bureau",
-  "ATA1": "Attaché d'Adm. de 1ère Classe",
-  "ATA2": "Attaché d'Adm. de 2ème Classe",
-  "AGA1": "Agent d'Adm. de 1ère Classe",
-  "AGA2": "Agent d'Adm. de 2ème Classe",
-  "AA": "Agent Auxiliaire"
-};
-
+// =========================================================================
+// OUTILS CRYPTOGRAPHIQUES (ECDSA P-256 + SHA-256 PUR JS + WEBCRYPTO)
+// =========================================================================
 function b64UrlToBytes(b64u) {
   let b64 = b64u.replace(/-/g, '+').replace(/_/g, '/');
   while (b64.length % 4) b64 += '=';
@@ -302,247 +187,346 @@ function b64UrlToBytes(b64u) {
   return arr;
 }
 
-async function sha256Hex(buffer) {
-  const hash = await crypto.subtle.digest('SHA-256', buffer);
-  return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
+function bytesToHex(bytes) {
+  return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
-async function verifySignature(payloadB64, sigB64) {
-  if (!DUF_CONFIG.publicKey) throw new Error("Clé publique non configurée dans index.html");
-  const key = await crypto.subtle.importKey(
-    "jwk",
-    DUF_CONFIG.publicKey,
-    { name: "ECDSA", namedCurve: "P-256" },
-    false,
-    ["verify"]
-  );
-  const sigBytes = b64UrlToBytes(sigB64);
+// Convertit signature DER en P1363 (64 octets) ou inversement
+function derToP1363(der) {
+  if (der.length === 64) return der;
+  if (der[0] !== 0x30) return der;
+  let offset = 2;
+  if (der[1] & 0x80) offset += (der[1] & 0x7f);
+  if (der[offset] !== 0x02) return der;
+  const rLen = der[offset + 1];
+  const r = der.slice(offset + 2, offset + 2 + rLen);
+  offset += 2 + rLen;
+  if (der[offset] !== 0x02) return der;
+  const sLen = der[offset + 1];
+  const s = der.slice(offset + 2, offset + 2 + sLen);
+  const out = new Uint8Array(64);
+  out.set(r.length > 32 ? r.slice(r.length - 32) : r, 32 - Math.min(32, r.length));
+  out.set(s.length > 32 ? s.slice(s.length - 32) : s, 64 - Math.min(32, s.length));
+  return out;
+}
+
+// Vérificateur ECDSA P-256 mathématique autonome (secp256r1) — 100% immune aux formats DER/P1363
+const P256 = (() => {
+  const P  = BigInt("0xffffffff00000001000000000000000000000000ffffffffffffffffffffffff");
+  const A  = P - 3n;
+  const N  = BigInt("0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551");
+  const Gx = BigInt("0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296");
+  const Gy = BigInt("0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5");
+
+  function mod(a, m) { const r = a % m; return r >= 0n ? r : r + m; }
+  function inv(a, m) {
+    let t = 0n, newT = 1n, r = m, newR = mod(a, m);
+    while (newR !== 0n) {
+      const q = r / newR;
+      [t, newT] = [newT, t - q * newT];
+      [r, newR] = [newR, r - q * newR];
+    }
+    return mod(t, m);
+  }
+  function add(P1, P2) {
+    if (!P1) return P2;
+    if (!P2) return P1;
+    const [x1, y1] = P1, [x2, y2] = P2;
+    if (x1 === x2) {
+      if (mod(y1 + y2, P) === 0n) return null;
+      const lam = mod((3n * x1 * x1 + A) * inv(2n * y1, P), P);
+      const x3 = mod(lam * lam - 2n * x1, P);
+      const y3 = mod(lam * (x1 - x3) - y1, P);
+      return [x3, y3];
+    }
+    const lam = mod((y2 - y1) * inv(x2 - x1, P), P);
+    const x3 = mod(lam * lam - x1 - x2, P);
+    const y3 = mod(lam * (x1 - x3) - y1, P);
+    return [x3, y3];
+  }
+  function mul(k, Pt) {
+    let res = null, cur = Pt;
+    while (k > 0n) {
+      if (k & 1n) res = add(res, cur);
+      cur = add(cur, cur);
+      k >>= 1n;
+    }
+    return res;
+  }
+  function bytesToBigInt(b) {
+    let res = 0n;
+    for (let i = 0; i < b.length; i++) res = (res << 8n) + BigInt(b[i]);
+    return res;
+  }
+  function verify(pubJwk, hashBytes, sigBytes64) {
+    try {
+      const Qx = bytesToBigInt(b64UrlToBytes(pubJwk.x));
+      const Qy = bytesToBigInt(b64UrlToBytes(pubJwk.y));
+      const r = bytesToBigInt(sigBytes64.slice(0, 32));
+      const s = bytesToBigInt(sigBytes64.slice(32, 64));
+      if (r < 1n || r >= N || s < 1n || s >= N) return false;
+      const e = bytesToBigInt(hashBytes);
+      const w = inv(s, N);
+      const u1 = mod(e * w, N);
+      const u2 = mod(r * w, N);
+      const R = add(mul(u1, [Gx, Gy]), mul(u2, [Qx, Qy]));
+      if (!R) return false;
+      return mod(R[0], N) === r;
+    } catch (e) {
+      return false;
+    }
+  }
+  return { verify };
+})();
+
+async function sha256(bytes) {
+  const buf = await crypto.subtle.digest('SHA-256', bytes);
+  return new Uint8Array(buf);
+}
+
+async function verifyCardSignature(payloadB64, rawJsonStr, sigB64) {
+  if (!DUF_CONFIG.publicKey || !DUF_CONFIG.publicKey.x || !DUF_CONFIG.publicKey.y) {
+    return { ok: false, reason: 'NO_KEY' };
+  }
+  const sigRaw = b64UrlToBytes(sigB64);
+  const sig64 = derToP1363(sigRaw);
+  const enc = new TextEncoder();
+
+  // Teste toutes les variantes de message signé (JSON UTF-8, Base64Url avec ou sans '=', octets décodés)
+  const cleanB64 = payloadB64.replace(/=+$/, '');
   const candidates = [
-    new TextEncoder().encode(payloadB64),
+    enc.encode(rawJsonStr),
+    enc.encode(cleanB64),
+    enc.encode(payloadB64),
     b64UrlToBytes(payloadB64)
   ];
-  for (const data of candidates) {
-    try {
-      const ok = await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, sigBytes, data);
-      if (ok) return true;
-    } catch (e) {}
+
+  for (const msgBytes of candidates) {
+    const h = await sha256(msgBytes);
+    if (P256.verify(DUF_CONFIG.publicKey, h, sig64)) {
+      return { ok: true };
+    }
   }
-  return false;
+  return { ok: false, reason: 'BAD_SIG' };
 }
 
-async function checkRevocation(cardNum) {
-  if (!navigator.onLine) return false;
+// =========================================================================
+// DÉCODAGE & AFFICHAGE DE LA CARTE
+// =========================================================================
+const scannerView = document.getElementById('scannerView');
+const resultView = document.getElementById('resultView');
+const alertBanner = document.getElementById('alertBanner');
+const alertTitle = document.getElementById('alertTitle');
+const alertDesc = document.getElementById('alertDesc');
+const agentCard = document.getElementById('agentCard');
+
+function showError(title, desc, type = 'invalid') {
+  scannerView.classList.add('hidden');
+  resultView.classList.remove('hidden');
+  agentCard.classList.add('hidden');
+  alertBanner.className = 'alert-banner ' + type;
+  alertTitle.textContent = title;
+  alertDesc.textContent = desc;
+}
+
+async function processScannedText(rawText) {
+  let token = rawText.trim();
+  // Extrait le paramètre ?v= ou le fragment #DUF-VERIF: ou #DUF-AUTH:
   try {
-    const res = await fetch('./revocation.json?t=' + Date.now(), { cache: 'no-store' });
-    if (!res.ok) return false;
-    const json = await res.json();
-    if (Array.isArray(json.revoked)) {
-      return json.revoked.includes(cardNum);
+    if (token.startsWith('http://') || token.startsWith('https://')) {
+      const u = new URL(token);
+      if (u.searchParams.get('v')) {
+        token = u.searchParams.get('v');
+      } else if (u.hash) {
+        token = u.hash.replace(/^#/, '');
+      }
     }
   } catch (e) {}
-  return false;
-}
 
-function showError(title, msg) {
-  stopCamera();
-  document.getElementById('scannerView').classList.add('hidden');
-  const rv = document.getElementById('resultView');
-  rv.classList.remove('hidden');
-  rv.innerHTML = `
-    <div class="banner-err">
-      <h2>${title}</h2>
-      <p>${msg}</p>
-    </div>
-    <button class="btn btn-primary" onclick="resetScanner()">Scanner une autre carte</button>
-  `;
-}
+  token = token.replace(/^DUF-VERIF:/, '').replace(/^DUF-AUTH:/, '');
+  const parts = token.includes('.') ? token.split('.') : token.split('|');
 
-async function processRawData(raw) {
+  if (parts.length < 2) {
+    showError('DOCUMENT NON RECONNU', 'Ce QR Code ne correspond pas au format officiel de la Division Urbaine des Finances.');
+    return;
+  }
+
+  const payloadB64 = parts[0];
+  const sigB64 = parts[1];
+
+  let rawJsonStr = '';
+  let data = null;
   try {
-    let token = raw.trim();
-    if (token.includes('?v=')) {
-      token = decodeURIComponent(token.split('?v=')[1].split('&')[0].split('#')[0]);
-    } else if (token.includes('#DUF-VERIF:')) {
-      token = decodeURIComponent(token.split('#DUF-VERIF:')[1]);
-    } else if (token.includes('DUF-AUTH:')) {
-      token = token.split('DUF-AUTH:')[1].trim();
+    const jsonBytes = b64UrlToBytes(payloadB64);
+    rawJsonStr = new TextDecoder().decode(jsonBytes);
+    data = JSON.parse(rawJsonStr);
+  } catch (e) {
+    showError('DONNÉES ILLISIBLES', 'Le contenu du QR Code est corrompu ou illisible.');
+    return;
+  }
+
+  const check = await verifyCardSignature(payloadB64, rawJsonStr, sigB64);
+  if (!check.ok) {
+    if (check.reason === 'NO_KEY') {
+      showError('CLÉ PUBLIQUE NON CONFIGURÉE', 'Veuillez insérer la Clé Publique de la DUF dans index.html.');
+    } else {
+      showError('ALERTE FALSIFICATION', 'La signature cryptographique de cette carte de service est invalide ou altérée.');
     }
+    return;
+  }
 
-    const parts = token.includes('.') ? token.split('.') : token.split('|');
-    if (parts.length < 2) {
-      return showError("DOCUMENT NON RECONNU", "Ce QR Code n'appartient pas au système officiel de la Division Urbaine des Finances.");
-    }
-
-    const payloadB64 = parts[0];
-    const sigB64 = parts[1];
-
-    const isValid = await verifySignature(payloadB64, sigB64);
-    if (!isValid) {
-      return showError("ALERTE FALSIFICATION", "La signature cryptographique de cette carte de service est invalide ou altérée.");
-    }
-
-    const jsonStr = new TextDecoder().decode(b64UrlToBytes(payloadB64));
-    const d = JSON.parse(jsonStr);
-
-    const cardNum = d.c || d.num || "Non précisé";
-    const isRevoked = await checkRevocation(cardNum);
-    if (isRevoked) {
-      stopCamera();
-      document.getElementById('scannerView').classList.add('hidden');
-      const rv = document.getElementById('resultView');
-      rv.classList.remove('hidden');
-      rv.innerHTML = `
-        <div class="banner-warn">
-          <h2>CARTE RÉVOQUÉE / SUSPENDUE</h2>
-          <p>La carte <strong>${cardNum}</strong> a été invalidée par l'administration de la Division Urbaine des Finances.</p>
-        </div>
-        <button class="btn btn-primary" onclick="resetScanner()">Scanner une autre carte</button>
-      `;
-      return;
-    }
-
-    const nom = d.n || d.nom || "";
-    const postnom = d.p || d.postnom || "";
-    const prenom = d.pr || d.prenom || "";
-    const fullName = [nom, postnom, prenom].filter(Boolean).join(" ");
-    const matricule = d.m || d.matricule || "—";
-    const gradeCode = d.g || d.grade || "";
-    const gradeLabel = GRADES[gradeCode] ? `${gradeCode} (${GRADES[gradeCode]})` : gradeCode;
-    const bureauCode = String(d.b || d.bureau || "");
-    const bureauLabel = BUREAUX[bureauCode] || bureauCode;
-    const fonction = d.f || d.fonction || "—";
-    const adresse = d.a || d.adresse || "—";
-    const dateDeliv = d.d || d.date || "—";
-    const miniPhoto = d.i || d.img || null;
-    const photoHash = d.h || d.hash || null;
-
-    stopCamera();
-    document.getElementById('scannerView').classList.add('hidden');
-    const rv = document.getElementById('resultView');
-    rv.classList.remove('hidden');
-
-    let photoHtml = '';
-    if (miniPhoto || photoHash) {
-      const initialSrc = miniPhoto ? miniPhoto : '';
-      photoHtml = `
-        <div class="photo-area">
-          <img id="agentPhotoImg" class="agent-photo" src="${initialSrc}" alt="Photo Agent">
-          <span id="photoTag" class="photo-tag">${miniPhoto ? 'Portrait vérifié (Mode hors-ligne)' : 'Chargement photo HD...'}</span>
-        </div>
-      `;
-    }
-
-    rv.innerHTML = `
-      <div class="banner-ok">
-        <h2>✓ CARTE DE SERVICE AUTHENTIQUE</h2>
-        <p>Signature cryptographique DUF Kinshasa validée</p>
-      </div>
-      <div class="agent-sheet">
-        ${photoHtml}
-        <div class="card-num-pill">${cardNum}</div>
-        <div class="info-row"><span class="info-label">Identité</span><span class="info-val">${fullName}</span></div>
-        <div class="info-row"><span class="info-label">Matricule</span><span class="info-val">${matricule}</span></div>
-        <div class="info-row"><span class="info-label">Grade</span><span class="info-val">${gradeLabel}</span></div>
-        <div class="info-row"><span class="info-label">Affectation</span><span class="info-val">${bureauLabel}</span></div>
-        <div class="info-row"><span class="info-label">Fonction</span><span class="info-val">${fonction}</span></div>
-        <div class="info-row"><span class="info-label">Adresse</span><span class="info-val">${adresse}</span></div>
-        <div class="info-row"><span class="info-label">Délivrée le</span><span class="info-val">${dateDeliv}</span></div>
-      </div>
-      <button class="btn btn-primary" onclick="resetScanner()">Scanner une autre carte</button>
-    `;
-
-    if (navigator.onLine && photoHash) {
-      const safeFile = cardNum.replace(/[^a-zA-Z0-9_-]/g, '_') + '.jpg';
-      try {
-        const resp = await fetch('./photos/' + safeFile + '?t=' + Date.now());
-        if (resp.ok) {
-          const buf = await resp.arrayBuffer();
-          const h = await sha256Hex(buf);
-          if (h === photoHash) {
-            const blobUrl = URL.createObjectURL(new Blob([buf], { type: 'image/jpeg' }));
-            const imgEl = document.getElementById('agentPhotoImg');
-            const tagEl = document.getElementById('photoTag');
-            if (imgEl) imgEl.src = blobUrl;
-            if (tagEl) tagEl.textContent = '✓ Photo HD authentifiée (SHA-256)';
-          }
+  // Vérification liste de révocation si en ligne
+  const cardNum = data.c || data.numero || '—';
+  if (navigator.onLine) {
+    try {
+      const revRes = await fetch('./revocation.json?t=' + Date.now());
+      if (revRes.ok) {
+        const revJson = await revRes.json();
+        if (Array.isArray(revJson.revoked) && revJson.revoked.includes(cardNum)) {
+          showError('CARTE RÉVOQUÉE / SUSPENDUE', `La carte ${cardNum} a été invalidée par la Division Urbaine des Finances.`, 'revoked');
+          return;
         }
-      } catch (e) {}
-    }
+      }
+    } catch (e) {}
+  }
 
-  } catch (err) {
-    showError("ERREUR DE VÉRIFICATION", err.message || "Impossible de décoder ce QR Code.");
+  // Affichage carte authentique
+  scannerView.classList.add('hidden');
+  resultView.classList.remove('hidden');
+  agentCard.classList.remove('hidden');
+  alertBanner.className = 'alert-banner valid';
+  alertTitle.textContent = 'CARTE DE SERVICE AUTHENTIQUE';
+  alertDesc.textContent = navigator.onLine
+    ? 'Authentifiée en ligne • Signature officielle DUF Kinshasa valide.'
+    : 'Authentifiée hors-ligne • Signature cryptographique officielle valide.';
+
+  document.getElementById('resCardNum').textContent = cardNum;
+  const fullName = [data.n || data.nom || '', data.p || data.postnom || '', data.pr || data.prenom || ''].filter(Boolean).join(' ');
+  document.getElementById('resFullName').textContent = fullName || 'AGENT DUF';
+  document.getElementById('resGrade').textContent = data.g || data.grade || '—';
+  document.getElementById('resMat').textContent = data.m || data.matricule || '—';
+  document.getElementById('resBureau').textContent = data.b || data.bureau || '—';
+  document.getElementById('resFonction').textContent = data.f || data.fonction || '—';
+  document.getElementById('resAdresse').textContent = data.a || data.adresse || '—';
+  document.getElementById('resDate').textContent = data.d || data.date || '—';
+
+  // Gestion photo HD & empreinte SHA-256
+  const photoImg = document.getElementById('agentPhoto');
+  const photoStatus = document.getElementById('resPhotoStatus');
+  const safeFile = cardNum.replace(/[^a-zA-Z0-9_-]/g, '_') + '.jpg';
+  const expectedHash = data.ph || data.photoHash || null;
+
+  photoImg.style.display = 'none';
+  if (expectedHash) {
+    photoStatus.textContent = 'Vérification en cours...';
+    if (navigator.onLine) {
+      try {
+        const pRes = await fetch('./photos/' + safeFile + '?t=' + Date.now());
+        if (pRes.ok) {
+          const buf = await pRes.arrayBuffer();
+          const actualHash = bytesToHex(await sha256(new Uint8Array(buf)));
+          if (actualHash === expectedHash) {
+            photoImg.src = URL.createObjectURL(new Blob([buf], { type: 'image/jpeg' }));
+            photoImg.style.display = 'block';
+            photoStatus.textContent = 'Vérifiée (SHA-256 OK)';
+            photoStatus.style.color = '#16a34a';
+          } else {
+            photoStatus.textContent = 'Alerte : Photo modifiée !';
+            photoStatus.style.color = '#dc2626';
+          }
+        } else {
+          photoStatus.textContent = 'Non déposée sur le serveur';
+        }
+      } catch (e) {
+        photoStatus.textContent = 'Indisponible';
+      }
+    } else {
+      photoStatus.textContent = 'Scellée (Connexion requise pour HD)';
+    }
+  } else {
+    photoStatus.textContent = 'Carte sans photo';
   }
 }
 
+// =========================================================================
+// LECTEUR VIDÉO DIRECT (CAMÉRA INTÉGRÉE)
+// =========================================================================
+const video = document.getElementById('video');
+const startCamBtn = document.getElementById('startCamBtn');
 let stream = null;
-let scanTimer = null;
-const canvas = document.createElement('canvas');
-const ctx = canvas.getContext('2d', { willReadFrequently: true });
+let scanning = false;
 
 async function startCamera() {
-  const video = document.getElementById('video');
-  const btn = document.getElementById('startCamBtn');
-  const status = document.getElementById('scanStatus');
   try {
+    startCamBtn.classList.add('hidden');
     stream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 1280 } },
       audio: false
     });
     video.srcObject = stream;
     await video.play();
-    btn.classList.add('hidden');
-    status.textContent = "Placez le QR Code de la carte de service dans le cadre...";
-    scanLoop();
-  } catch (e) {
-    btn.classList.remove('hidden');
-    status.textContent = "Touchez le bouton ci-dessous pour autoriser la caméra.";
+    scanning = true;
+    requestAnimationFrame(tick);
+  } catch (err) {
+    startCamBtn.classList.remove('hidden');
   }
 }
 
 function stopCamera() {
-  if (scanTimer) cancelAnimationFrame(scanTimer);
-  scanTimer = null;
+  scanning = false;
   if (stream) {
     stream.getTracks().forEach(t => t.stop());
     stream = null;
   }
 }
 
-function scanLoop() {
-  const video = document.getElementById('video');
-  if (!stream) return;
-  if (video.readyState === video.HAVE_ENOUGH_DATA && typeof jsQR === 'function') {
+const canvas = document.createElement('canvas');
+const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+function tick() {
+  if (!scanning) return;
+  if (video.readyState === video.HAVE_ENOUGH_DATA) {
     const size = Math.min(video.videoWidth, video.videoHeight, 720);
-    const sx = (video.videoWidth - size) / 2;
-    const sy = (video.videoHeight - size) / 2;
     canvas.width = size;
     canvas.height = size;
+    const sx = (video.videoWidth - size) / 2;
+    const sy = (video.videoHeight - size) / 2;
     ctx.drawImage(video, sx, sy, size, size, 0, 0, size, size);
-    const imgData = ctx.getImageData(0, 0, size, size);
-    const code = jsQR(imgData.data, size, size, { inversionAttempts: 'dontInvert' });
-    if (code && code.data) {
-      processRawData(code.data);
-      return;
+    if (window.jsQR) {
+      const imgData = ctx.getImageData(0, 0, size, size);
+      const code = jsQR(imgData.data, size, size, { inversionAttempts: 'dontInvert' });
+      if (code && code.data) {
+        stopCamera();
+        processScannedText(code.data);
+        return;
+      }
     }
   }
-  scanTimer = requestAnimationFrame(scanLoop);
+  requestAnimationFrame(tick);
 }
 
-function resetScanner() {
-  window.history.replaceState({}, document.title, window.location.pathname);
-  document.getElementById('resultView').classList.add('hidden');
-  document.getElementById('scannerView').classList.remove('hidden');
+startCamBtn.addEventListener('click', startCamera);
+document.getElementById('scanAgainBtn').addEventListener('click', () => {
+  history.replaceState(null, '', window.location.pathname);
+  resultView.classList.add('hidden');
+  scannerView.classList.remove('hidden');
   startCamera();
-}
+});
 
-(function init() {
-  const url = window.location.href;
-  if (url.includes('?v=') || url.includes('#DUF-VERIF:')) {
-    processRawData(url);
+// Démarrage : vérifie d'abord si ouvert via URL caméra native (?v= ou #DUF-)
+window.addEventListener('DOMContentLoaded', () => {
+  const params = new URLSearchParams(window.location.search);
+  const vParam = params.get('v');
+  const hashVal = window.location.hash ? window.location.hash.replace(/^#/, '') : '';
+
+  if (vParam) {
+    processScannedText(vParam);
+  } else if (hashVal && (hashVal.startsWith('DUF-VERIF:') || hashVal.startsWith('DUF-AUTH:'))) {
+    processScannedText(hashVal);
   } else {
     startCamera();
   }
-})();
+});
 </script>
 </body>
 </html>
