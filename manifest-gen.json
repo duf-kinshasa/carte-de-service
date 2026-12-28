@@ -1,0 +1,25 @@
+{
+  "name": "DUF Générateur — Cartes de Service Kinshasa",
+  "short_name": "DUF Générateur",
+  "description": "Console d'émission sécurisée des cartes de service de la Division Urbaine des Finances de Kinshasa",
+  "start_url": "./generateur.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0b2545",
+  "icons": [
+    {
+      "src": "./logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

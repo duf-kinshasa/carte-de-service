@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DUF Générateur — Cartes de Service (Kinshasa)</title>
+  <meta name="theme-color" content="#0b2545" />
+  <link rel="manifest" href="./manifest-gen.json" />
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <style>
+    :root {
+      --navy: #0b2545;
+      --navy-mid: #13315c;
+      --blue-drc: #007fff;
+      --yellow-drc: #f7d618;
+      --red-drc: #ce1021;
+      --bg: #eef2f6;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --green: #065f46;
+      --green-bg: #ecfdf5;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+      color: #fff;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .logo-wrap {
+      width: 52px; height: 52px; border-radius: 50%;
+      background: #fff; padding: 3px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+      flex-shrink: 0;
+    }
+    .logo-wrap img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; }
+    .titles .sub { font-size: 11px; letter-spacing: 0.8px; text-transform: uppercase; color: #cbd5e1; font-weight: 600; }
+    .titles h1 { font-size: 20px; font-weight: 800; letter-spacing: 0.4px; margin-top: 2px; }
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+    .badge-status {
+      font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+      background: rgba(255,255,255,0.14); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.25);
+    }
+    .btn-install {
+      display: none;
+      background: #f7d618; color: #0b2545; border: none;
+      padding: 7px 14px; border-radius: 6px; font-weight: 800; font-size: 12px;
+      cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    .btn-install:hover { background: #fde047; }
+    .tricolor {
+      height: 5px;
+      background: linear-gradient(90deg, var(--blue-drc) 0%, var(--blue-drc) 33.3%, var(--yellow-drc) 33.3%, var(--yellow-drc) 66.6%, var(--red-drc) 66.6%, var(--red-drc) 100%);
+    }
+    main {
+      flex: 1;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px 20px;
+      display: grid;
+      grid-template-columns: 330px 1fr 340px;
+      gap: 18px;
+      align-items: stretch;
+    }
+    .col-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 2px 6px rgba(15,23,42,0.05);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-width: 0;
+    }
+    .sec-title {
+      font-size: 13px; font-weight: 800; text-transform: uppercase;
+      color: var(--navy); letter-spacing: 0.4px;
+      padding-bottom: 8px; margin-bottom: 12px;
+      border-bottom: 2px solid #e2e8f0;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .key-box {
+      background: var(--navy);
+      color: #38bdf8;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 11px;
+      padding: 10px;
+      border-radius: 7px;
+      word-break: break-all;
+      line-height: 1.4;
+      border: 1px solid #1e3a8a;
+      max-height: 92px;
+      overflow-y: auto;
+      margin-bottom: 10px;
+    }
+    .btn {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: background 0.15s;
+      text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-primary:hover { background: var(--navy-mid); }
+    .btn-blue { background: #0284c7; color: #fff; }
+    .btn-blue:hover { background: #0369a1; }
+    .btn-green { background: #059669; color: #fff; }
+    .btn-green:hover { background: #047857; }
+    .btn-outline { background: #f8fafc; color: var(--navy); border: 1px solid var(--border); }
+    .btn-outline:hover { background: #e2e8f0; }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .divider { height: 1px; background: #e2e8f0; margin: 14px 0; }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .field { display: flex; flex-direction: column; min-width: 0; margin-bottom: 10px; }
+    .form-grid-2 .field, .form-grid-3 .field { margin-bottom: 0; }
+    label { font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; }
+    input, select {
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+      color: var(--text);
+      background: #fff;
+    }
+    input:focus, select:focus { outline: none; border-color: #0284c7; box-shadow: 0 0 0 2px rgba(2,132,199,0.15); }
+    input[readonly] { background: #f1f5f9; font-weight: 800; color: var(--navy); }
+    .photo-row {
+      display: flex; align-items: center; gap: 12px;
+      background: #f8fafc; border: 1px dashed #94a3b8;
+      padding: 8px 10px; border-radius: 7px;
+    }
+    .photo-preview {
+      width: 48px; height: 58px; border-radius: 4px;
+      border: 1px solid var(--border); background: #e2e8f0;
+      object-fit: cover; flex-shrink: 0; display: none;
+    }
+    .qr-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      padding: 14px;
+      min-height: 250px;
+    }
+    #qrcode {
+      background: #fff;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #qrcode img, #qrcode canvas { image-rendering: pixelated; max-width: 210px; max-height: 210px; }
+    .signed-banner {
+      display: none;
+      margin-top: 10px;
+      width: 100%;
+      background: var(--green-bg);
+      border: 1px solid #6ee7b7;
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 6px;
+      text-align: center;
+    }
+    .note-box {
+      font-size: 11px; color: var(--muted); background: #f8fafc;
+      padding: 8px 10px; border-radius: 6px; border: 1px solid #e2e8f0;
+      line-height: 1.4; margin-top: auto;
+    }
+    #batchStatus { font-size: 11px; margin-top: 8px; font-weight: 600; color: var(--navy); }
+    @media (max-width: 1120px) {
+      main { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo-wrap"><img id="headerLogo" alt="Logo DUF Kinshasa" /></div>
+      <div class="titles">
+        <div class="sub">République Démocratique du Congo • Hôtel de Ville de Kinshasa</div>
+        <h1>DIVISION URBAINE DES FINANCES</h1>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span id="netBadge" class="badge-status">Mode PC Prêt</span>
+      <button id="btnInstallApp" class="btn-install" type="button">⬇ Installer l'application PC</button>
+    </div>
+  </header>
+  <div class="tricolor"></div>
+
+  <main>
+    <!-- COLONNE 1 : SÉCURITÉ & EXCEL -->
+    <section class="col-card">
+      <div class="sec-title"><span>1. Sécurité & Clés DUF</span><span style="font-size:10px;color:#059669;">ECDSA P-256</span></div>
+      <label>Clé Publique Active (à coller dans index.html)</label>
+      <div id="pubKeyDisplay" class="key-box">Initialisation des clés...</div>
+      <button type="button" class="btn btn-blue" onclick="copyPubKey()">Copier la Clé Publique</button>
+      <div class="btn-row">
+        <button type="button" class="btn btn-outline" onclick="exportKeys()">Exporter (.json)</button>
+        <button type="button" class="btn btn-outline" onclick="document.getElementById('importKeyFile').click()">Importer (.json)</button>
+        <input type="file" id="importKeyFile" accept=".json" style="display:none" onchange="importKeys(event)" />
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="sec-title"><span>2. Importation Lot Excel</span><span style="font-size:10px;color:#0284c7;">ZIP</span></div>
+      <p style="font-size:11.5px;color:#475569;margin-bottom:10px;line-height:1.4;">
+        Importez un fichier Excel (<code>.xlsx</code>) contenant les agents pour générer automatiquement l'archive ZIP des QR Codes et le registre officiel.
+      </p>
+      <button type="button" class="btn btn-outline" style="margin-bottom:8px;" onclick="downloadExcelTemplate()">Télécharger Modèle Excel</button>
+      <input type="file" id="excelInput" accept=".xlsx,.xls" style="margin-bottom:8px;font-size:11.5px;" />
+      <button type="button" class="btn btn-primary" onclick="processExcelBatch()">Générer le Lot (Archive ZIP)</button>
+      <div id="batchStatus"></div>
+
+      <div class="note-box" style="margin-top:12px;">
+        <strong>Application PC Installable :</strong> Utilisez le bouton <em>« Installer l'application PC »</em> en haut à droite (ou l'icône d'installation dans la barre d'adresse Chrome/Edge) pour exécuter ce générateur hors-ligne depuis votre bureau Windows.
+      </div>
+    </section>
+
+    <!-- COLONNE 2 : ÉMISSION INDIVIDUELLE -->
+    <section class="col-card">
+      <div class="sec-title"><span>3. Émission Individuelle de Carte</span><span style="font-size:10px;color:#475569;">Format PVC 1 cm</span></div>
+
+      <div class="form-grid-2">
+        <div class="field">
+          <label for="bureauSelect">Bureau / Affectation</label>
+          <select id="bureauSelect" onchange="updateAutoCardNumber()"></select>
+        </div>
+        <div class="field">
+          <label for="gradeSelect">Grade Statutaire</label>
+          <select id="gradeSelect" onchange="updateAutoCardNumber()"></select>
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="field">
+          <label for="cardNum">Numéro de Carte Automatique</label>
+          <input type="text" id="cardNum" readonly />
+        </div>
+        <div class="field">
+          <label for="matricule">Matricule</label>
+          <input type="text" id="matricule" placeholder="Ex: 784.512" />
+        </div>
+      </div>
+
+      <div class="form-grid-3">
+        <div class="field">
+          <label for="nom">Nom *</label>
+          <input type="text" id="nom" placeholder="Ex: MBANGALA" />
+        </div>
+        <div class="field">
+          <label for="postnom">Post-nom *</label>
+          <input type="text" id="postnom" placeholder="Ex: MATONDO" />
+        </div>
+        <div class="field">
+          <label for="prenom">Prénom *</label>
+          <input type="text" id="prenom" placeholder="Ex: Mathieu" />
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="field">
+          <label for="fonction">Fonction Officielle</label>
+          <input type="text" id="fonction" placeholder="Ex: Chef de Division" />
+        </div>
+        <div class="field">
+          <label for="dateDeliv">Date de Délivrance</label>
+          <input type="date" id="dateDeliv" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="adresse">Adresse Résidentielle</label>
+        <input type="text" id="adresse" placeholder="Ex: C/ Gombe, Av. de la Justice N°12" />
+      </div>
+
+      <div class="field" style="margin-bottom:12px;">
+        <label for="photoInput">Photo Passeport Officielle (Optionnel — HD .JPG)</label>
+        <div class="photo-row">
+          <img id="photoPreview" class="photo-preview" alt="Aperçu" />
+          <div style="flex:1;min-width:0;">
+            <input type="file" id="photoInput" accept="image/*" style="border:none;padding:0;background:transparent;font-size:12px;" onchange="handlePhotoSelect(event)" />
+            <div id="photoInfo" style="font-size:11px;color:#475569;margin-top:3px;">Aucune photo sélectionnée (180×220 px HD).</div>
+          </div>
+          <button type="button" id="btnRemovePhoto" class="btn btn-outline" style="width:auto;padding:5px 8px;font-size:11px;display:none;" onclick="clearPhoto()">Retirer</button>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary" style="margin-top:auto;padding:11px;font-size:13px;" onclick="generateSingleQR()">
+        Générer le QR Code Authentique (Haute Lisibilité PVC)
+      </button>
+    </section>
+
+    <!-- COLONNE 3 : QR CODE & FICHIERS À IMPRIMER -->
+    <section class="col-card">
+      <div class="sec-title"><span>4. QR Code & Fichiers à Imprimer</span><span style="font-size:10px;color:#059669;">1000×1000 px</span></div>
+
+      <div class="qr-stage">
+        <div id="qrPlaceholder" style="text-align:center;color:#64748b;font-size:12px;line-height:1.5;">
+          Remplissez le formulaire à gauche puis cliquez sur<br><strong>« Générer le QR Code Authentique »</strong>.
+        </div>
+        <div id="qrcode" style="display:none;"></div>
+        <div id="signedBanner" class="signed-banner"></div>
+      </div>
+
+      <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px;">
+        <button type="button" id="btnDlQR" class="btn btn-green" disabled onclick="downloadQR()">
+          Télécharger QR Code (.PNG)
+        </button>
+        <button type="button" id="btnDlPhoto" class="btn btn-blue" disabled onclick="downloadPhotoHD()">
+          Télécharger Photo HD (.JPG)
+        </button>
+      </div>
+
+      <div class="note-box" style="margin-top:12px;">
+        <strong>Impression PVC 1,0 cm :</strong> Le fichier <code>.PNG</code> généré utilise une grille ultra-compacte (<code>?c=...&s=...</code>) avec marge minimale de 2 modules pour garantir une lecture instantanée même imprimé à 10×10 mm.
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const DUF_LOGO_PATH = "./logo.png";
+    const DUF_VERIFY_BASE = "https://duf-kinshasa.github.io/carte-de-service/";
+    const PRIV_KEY_STORAGE = "DUF_PRIV_JWK_V28";
+    const PUB_KEY_STORAGE = "DUF_PUB_JWK_V28";
+    const COUNTERS_STORAGE = "DUF_BUREAU_COUNTERS_V36";
+
+    const BUREAUX = [
+      { code: "B310", label: "B 310 — Cabinet du Chef de Division", prefix: "310" },
+      { code: "B311", label: "B 311 — Bureau Urbain du Secrétariat de la Division", prefix: "311" },
+      { code: "B312", label: "B 312 — Bureau Urbain des Ressources Humaines", prefix: "312" },
+      { code: "B313", label: "B 313 — Bureau Urbain de Gestion Administrative et Financière", prefix: "313" },
+      { code: "B314", label: "B 314 — Bureau Urbain des Etudes et Planification", prefix: "314" },
+      { code: "B315", label: "B 315 — Bureau Urbain des Archives et NTIC", prefix: "315" },
+      { code: "B316", label: "B 316 — Bureau Urbain de la Réglementation Financière", prefix: "316" },
+      { code: "B317", label: "B 317 — Bureau Urbain de l'Audit et Contrôle de Gestion", prefix: "317" },
+      { code: "B318", label: "B 318 — Bureau Urbain de Préparation de la Loi portant Reddition des Comptes", prefix: "318" },
+      { code: "B319", label: "B 319 — Bureau Urbain du Trésor et Comptabilité Provinciale", prefix: "319" }
+    ];
+
+    const GRADES = [
+      { code: "CD", label: "CD — Chef de Division", start: 1 },
+      { code: "CB", label: "CB — Chef de Bureau", start: 2 },
+      { code: "ATA1", label: "ATA1 — Attaché d'Admin. 1ère Classe", start: 10 },
+      { code: "ATA2", label: "ATA2 — Attaché d'Admin. 2ème Classe", start: 25 },
+      { code: "AGA1", label: "AGA1 — Agent d'Admin. 1ère Classe", start: 50 },
+      { code: "AGA2", label: "AGA2 — Agent d'Admin. 2ème Classe", start: 100 },
+      { code: "AA", label: "AA — Agent Auxiliaire", start: 150 }
+    ];
+
+    let privateKeyObj = null;
+    let publicKeyJwk = null;
+    let currentPhotoBlob = null;
+    let currentPhotoHash8 = "";
+    let lastGeneratedQRDataUrl = "";
+    let lastGeneratedCardFileBase = "";
+    let lastGeneratedPhotoBlob = null;
+    let deferredInstallPrompt = null;
+
+    // PWA Installation & Service Worker
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw-gen.js").catch(() => {});
+      });
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById("btnInstallApp");
+      if (btn) btn.style.display = "inline-block";
+    });
+
+    document.getElementById("btnInstallApp").addEventListener("click", async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById("btnInstallApp").style.display = "none";
+    });
+
+    function updateNetBadge() {
+      const badge = document.getElementById("netBadge");
+      if (navigator.onLine) {
+        badge.textContent = "En ligne • PWA Prête";
+        badge.style.background = "rgba(16, 185, 129, 0.25)";
+      } else {
+        badge.textContent = "Mode Hors-Ligne Actif";
+        badge.style.background = "rgba(245, 158, 11, 0.3)";
+      }
+    }
+    window.addEventListener("online", updateNetBadge);
+    window.addEventListener("offline", updateNetBadge);
+
+    function initLogo() {
+      const img = document.getElementById("headerLogo");
+      img.src = DUF_LOGO_PATH;
+      img.onerror = () => {
+        if (!img.dataset.fallback) {
+          img.dataset.fallback = "1";
+          img.src = "https://duf-kinshasa.github.io/carte-de-service/logo.png";
+        }
+      };
+    }
+
+    function initDropdowns() {
+      const bSel = document.getElementById("bureauSelect");
+      BUREAUX.forEach(b => {
+        const opt = document.createElement("option");
+        opt.value = b.code;
+        opt.textContent = b.label;
+        bSel.appendChild(opt);
+      });
+      const gSel = document.getElementById("gradeSelect");
+      GRADES.forEach(g => {
+        const opt = document.createElement("option");
+        opt.value = g.code;
+        opt.textContent = g.label;
+        gSel.appendChild(opt);
+      });
+      document.getElementById("dateDeliv").value = new Date().toISOString().split("T")[0];
+      updateAutoCardNumber();
+    }
+
+    function getCounters() {
+      try {
+        return JSON.parse(localStorage.getItem(COUNTERS_STORAGE) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function saveCounters(obj) {
+      localStorage.setItem(COUNTERS_STORAGE, JSON.stringify(obj));
+    }
+
+    function formatCardNumber(bureauCode, gradeCode, seqNum) {
+      const year = new Date().getFullYear();
+      const bObj = BUREAUX.find(b => b.code === bureauCode) || BUREAUX[0];
+      const pad = String(seqNum).padStart(3, "0");
+      if (bureauCode === "B310" && gradeCode === "CD") {
+        return `N°${pad}/DUF/${year}`;
+      }
+      return `N°${bObj.prefix}-${pad}/DUF/${year}`;
+    }
+
+    function updateAutoCardNumber() {
+      const bCode = document.getElementById("bureauSelect").value;
+      const gCode = document.getElementById("gradeSelect").value;
+      const counters = getCounters();
+      const key = `${bCode}_${gCode}`;
+      const gObj = GRADES.find(g => g.code === gCode) || GRADES[0];
+      const nextSeq = counters[key] || (bCode === "B310" && gCode === "CD" ? 1 : gObj.start);
+      document.getElementById("cardNum").value = formatCardNumber(bCode, gCode, nextSeq);
+    }
+
+    function incrementCardCounter(bCode, gCode) {
+      const counters = getCounters();
+      const key = `${bCode}_${gCode}`;
+      const gObj = GRADES.find(g => g.code === gCode) || GRADES[0];
+      const current = counters[key] || (bCode === "B310" && gCode === "CD" ? 1 : gObj.start);
+      counters[key] = current + 1;
+      saveCounters(counters);
+      updateAutoCardNumber();
+    }
+
+    async function initCryptoKeys() {
+      try {
+        const savedPriv = localStorage.getItem(PRIV_KEY_STORAGE);
+        const savedPub = localStorage.getItem(PUB_KEY_STORAGE);
+        if (savedPriv && savedPub) {
+          const privJwk = JSON.parse(savedPriv);
+          publicKeyJwk = JSON.parse(savedPub);
+          privateKeyObj = await window.crypto.subtle.importKey(
+            "jwk",
+            privJwk,
+            { name: "ECDSA", namedCurve: "P-256" },
+            true,
+            ["sign"]
+          );
+        } else {
+          const kp = await window.crypto.subtle.generateKey(
+            { name: "ECDSA", namedCurve: "P-256" },
+            true,
+            ["sign", "verify"]
+          );
+          privateKeyObj = kp.privateKey;
+          const privJwk = await window.crypto.subtle.exportKey("jwk", kp.privateKey);
+          publicKeyJwk = await window.crypto.subtle.exportKey("jwk", kp.publicKey);
+          localStorage.setItem(PRIV_KEY_STORAGE, JSON.stringify(privJwk));
+          localStorage.setItem(PUB_KEY_STORAGE, JSON.stringify(publicKeyJwk));
+        }
+        document.getElementById("pubKeyDisplay").textContent = JSON.stringify(publicKeyJwk);
+      } catch (err) {
+        document.getElementById("pubKeyDisplay").textContent = "Erreur d'initialisation cryptographique : " + err.message;
+      }
+    }
+
+    function copyPubKey() {
+      const txt = JSON.stringify(publicKeyJwk);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => alert("Clé Publique copiée dans le presse-papiers !")).catch(() => fallbackCopy(txt));
+      } else {
+        fallbackCopy(txt);
+      }
+    }
+
+    function fallbackCopy(txt) {
+      const ta = document.createElement("textarea");
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      alert("Clé Publique copiée !");
+    }
+
+    function exportKeys() {
+      const data = {
+        priv: JSON.parse(localStorage.getItem(PRIV_KEY_STORAGE) || "null"),
+        pub: publicKeyJwk,
+        counters: getCounters()
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "Sauvegarde_Cles_DUF_Kinshasa.json";
+      a.click();
+    }
+
+    async function importKeys(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (!data.priv || !data.pub) throw new Error("Fichier de sauvegarde invalide.");
+        localStorage.setItem(PRIV_KEY_STORAGE, JSON.stringify(data.priv));
+        localStorage.setItem(PUB_KEY_STORAGE, JSON.stringify(data.pub));
+        if (data.counters) saveCounters(data.counters);
+        await initCryptoKeys();
+        updateAutoCardNumber();
+        alert("Clés et compteurs restaurés avec succès !");
+      } catch (err) {
+        alert("Erreur lors de l'importation : " + err.message);
+      }
+    }
+
+    function bytesToBase64Url(bytes) {
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    async function handlePhotoSelect(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const img = new Image();
+      img.onload = async () => {
+        const targetW = 180, targetH = 220;
+        const canvas = document.createElement("canvas");
+        canvas.width = targetW;
+        canvas.height = targetH;
+        const ctx = canvas.getContext("2d");
+        const scale = Math.max(targetW / img.width, targetH / img.height);
+        const sw = targetW / scale, sh = targetH / scale;
+        const sx = (img.width - sw) / 2, sy = (img.height - sh) / 2;
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
+
+        canvas.toBlob(async (blob) => {
+          currentPhotoBlob = blob;
+          const buf = await blob.arrayBuffer();
+          const hashBuf = await window.crypto.subtle.digest("SHA-256", buf);
+          const hashHex = Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, "0")).join("");
+          currentPhotoHash8 = hashHex.slice(0, 8);
+
+          const prev = document.getElementById("photoPreview");
+          prev.src = URL.createObjectURL(blob);
+          prev.style.display = "block";
+          document.getElementById("photoInfo").textContent = `Photo prête (180×220 px • SHA-256: ${currentPhotoHash8}...)`;
+          document.getElementById("btnRemovePhoto").style.display = "inline-block";
+        }, "image/jpeg", 0.88);
+      };
+      img.src = URL.createObjectURL(file);
+    }
+
+    function clearPhoto() {
+      currentPhotoBlob = null;
+      currentPhotoHash8 = "";
+      document.getElementById("photoInput").value = "";
+      const prev = document.getElementById("photoPreview");
+      prev.src = "";
+      prev.style.display = "none";
+      document.getElementById("photoInfo").textContent = "Aucune photo sélectionnée (180×220 px HD).";
+      document.getElementById("btnRemovePhoto").style.display = "none";
+    }
+
+    function cleanPipe(str) {
+      return String(str || "").trim().replace(/\|/g, "-");
+    }
+
+    function compactDate(isoDate) {
+      if (!isoDate || !isoDate.includes("-")) return "";
+      const parts = isoDate.split("-");
+      if (parts.length !== 3) return isoDate;
+      return parts[0].slice(-2) + parts[1] + parts[2];
+    }
+
+    function cardNumToFileBase(cardNum) {
+      return cardNum.replace(/°/g, "_").replace(/[^A-Za-z0-9]/g, "_").replace(/_+/g, "_");
+    }
+
+    async function buildSignedUrl(agent) {
+      const payloadStr = [
+        cleanPipe(agent.cardNum),
+        cleanPipe(agent.nom.toUpperCase()),
+        cleanPipe(agent.postnom.toUpperCase()),
+        cleanPipe(agent.prenom),
+        cleanPipe(agent.matricule),
+        cleanPipe(agent.grade),
+        cleanPipe(agent.fonction),
+        cleanPipe(agent.bureau),
+        cleanPipe(agent.adresse),
+        compactDate(agent.dateDeliv),
+        cleanPipe(agent.photoHash8 || "")
+      ].join("|");
+
+      const dataToSign = new TextEncoder().encode("c=" + payloadStr);
+      const sigBuf = await window.crypto.subtle.sign(
+        { name: "ECDSA", hash: { name: "SHA-256" } },
+        privateKeyObj,
+        dataToSign
+      );
+      const sigB64 = bytesToBase64Url(new Uint8Array(sigBuf));
+      return `${DUF_VERIFY_BASE}?c=${encodeURIComponent(payloadStr)}&s=${sigB64}`;
+    }
+
+    function renderCleanQRDataUrl(text) {
+      const tempDiv = document.createElement("div");
+      new QRCode(tempDiv, {
+        text: text,
+        width: 512,
+        height: 512,
+        colorDark: "#000000",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.L
+      });
+      const srcCanvas = tempDiv.querySelector("canvas");
+      const outSize = 1000;
+      const margin = 36;
+      const outCanvas = document.createElement("canvas");
+      outCanvas.width = outSize;
+      outCanvas.height = outSize;
+      const ctx = outCanvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, outSize, outSize);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(srcCanvas, margin, margin, outSize - margin * 2, outSize - margin * 2);
+      return outCanvas.toDataURL("image/png");
+    }
+
+    function resetFormAfterGeneration() {
+      document.getElementById("nom").value = "";
+      document.getElementById("postnom").value = "";
+      document.getElementById("prenom").value = "";
+      document.getElementById("matricule").value = "";
+      document.getElementById("fonction").value = "";
+      document.getElementById("adresse").value = "";
+      document.getElementById("dateDeliv").value = new Date().toISOString().split("T")[0];
+      clearPhoto();
+      document.getElementById("nom").focus();
+    }
+
+    async function generateSingleQR() {
+      const nom = document.getElementById("nom").value.trim();
+      const postnom = document.getElementById("postnom").value.trim();
+      const prenom = document.getElementById("prenom").value.trim();
+      if (!nom || !postnom || !prenom) {
+        alert("Veuillez renseigner obligatoirement le Nom, le Post-nom et le Prénom de l'agent.");
+        return;
+      }
+      if (!privateKeyObj) {
+        alert("Clé cryptographique non initialisée.");
+        return;
+      }
+
+      const bCode = document.getElementById("bureauSelect").value;
+      const gCode = document.getElementById("gradeSelect").value;
+      const cardNum = document.getElementById("cardNum").value;
+
+      const agent = {
+        cardNum,
+        nom,
+        postnom,
+        prenom,
+        matricule: document.getElementById("matricule").value.trim() || "N/A",
+        grade: gCode,
+        fonction: document.getElementById("fonction").value.trim() || "Agent DUF",
+        bureau: bCode,
+        adresse: document.getElementById("adresse").value.trim() || "Kinshasa",
+        dateDeliv: document.getElementById("dateDeliv").value,
+        photoHash8: currentPhotoHash8
+      };
+
+      const signedUrl = await buildSignedUrl(agent);
+      lastGeneratedQRDataUrl = renderCleanQRDataUrl(signedUrl);
+      lastGeneratedCardFileBase = cardNumToFileBase(cardNum);
+      lastGeneratedPhotoBlob = currentPhotoBlob;
+
+      const qrBox = document.getElementById("qrcode");
+      qrBox.innerHTML = "";
+      const img = document.createElement("img");
+      img.src = lastGeneratedQRDataUrl;
+      qrBox.appendChild(img);
+      qrBox.style.display = "flex";
+      document.getElementById("qrPlaceholder").style.display = "none";
+
+      const banner = document.getElementById("signedBanner");
+      banner.textContent = `Carte ${cardNum} — ${nom.toUpperCase()} ${postnom.toUpperCase()} ${prenom} signée.`;
+      banner.style.display = "block";
+
+      document.getElementById("btnDlQR").disabled = false;
+      document.getElementById("btnDlPhoto").disabled = !lastGeneratedPhotoBlob;
+
+      incrementCardCounter(bCode, gCode);
+      resetFormAfterGeneration();
+    }
+
+    function downloadQR() {
+      if (!lastGeneratedQRDataUrl) return;
+      const a = document.createElement("a");
+      a.href = lastGeneratedQRDataUrl;
+      a.download = `${lastGeneratedCardFileBase}.png`;
+      a.click();
+    }
+
+    function downloadPhotoHD() {
+      if (!lastGeneratedPhotoBlob) return;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(lastGeneratedPhotoBlob);
+      a.download = `${lastGeneratedCardFileBase}.jpg`;
+      a.click();
+    }
+
+    function downloadExcelTemplate() {
+      const rows = [
+        {
+          BUREAU: "B310",
+          GRADE: "CD",
+          NOM: "MBANGALA",
+          POSTNOM: "MATONDO",
+          PRENOM: "Mathieu",
+          MATRICULE: "701.214",
+          FONCTION: "Chef de Division",
+          ADRESSE: "C/ Gombe, Av. de la Justice 12",
+          DATE_DELIVRANCE: new Date().toISOString().split("T")[0]
+        }
+      ];
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Agents_DUF_Kinshasa");
+      XLSX.writeFile(wb, "Modele_Importation_Agents_DUF.xlsx");
+    }
+
+    async function processExcelBatch() {
+      const fileInput = document.getElementById("excelInput");
+      const status = document.getElementById("batchStatus");
+      if (!fileInput.files[0]) {
+        alert("Veuillez sélectionner un fichier Excel (.xlsx).");
+        return;
+      }
+      status.textContent = "Traitement du lot en cours...";
+      try {
+        const data = await fileInput.files[0].arrayBuffer();
+        const wb = XLSX.read(data, { type: "array" });
+        const sheet = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(sheet);
+        if (!rows.length) throw new Error("Le fichier Excel est vide.");
+
+        const zip = new JSZip();
+        const qrFolder = zip.folder("qrcodes");
+        const registreRows = [];
+        const counters = getCounters();
+
+        for (const r of rows) {
+          const bCode = String(r.BUREAU || "B311").trim().toUpperCase().replace(/\s+/g, "");
+          const gCode = String(r.GRADE || "ATA2").trim().toUpperCase();
+          const key = `${bCode}_${gCode}`;
+          const gObj = GRADES.find(g => g.code === gCode) || GRADES[3];
+          const seq = counters[key] || (bCode === "B310" && gCode === "CD" ? 1 : gObj.start);
+          counters[key] = seq + 1;
+
+          const cardNum = formatCardNumber(bCode, gCode, seq);
+          const agent = {
+            cardNum,
+            nom: String(r.NOM || "").trim(),
+            postnom: String(r.POSTNOM || "").trim(),
+            prenom: String(r.PRENOM || "").trim(),
+            matricule: String(r.MATRICULE || "N/A").trim(),
+            grade: gCode,
+            fonction: String(r.FONCTION || "Agent DUF").trim(),
+            bureau: bCode,
+            adresse: String(r.ADRESSE || "Kinshasa").trim(),
+            dateDeliv: String(r.DATE_DELIVRANCE || new Date().toISOString().split("T")[0]).trim(),
+            photoHash8: ""
+          };
+          if (!agent.nom) continue;
+
+          const signedUrl = await buildSignedUrl(agent);
+          const qrDataUrl = renderCleanQRDataUrl(signedUrl);
+          const base64Data = qrDataUrl.split(",")[1];
+          const fileName = `${cardNumToFileBase(cardNum)}.png`;
+          qrFolder.file(fileName, base64Data, { base64: true });
+
+          registreRows.push({
+            NUMERO_CARTE: cardNum,
+            BUREAU: bCode,
+            GRADE: gCode,
+            NOM: agent.nom.toUpperCase(),
+            POSTNOM: agent.postnom.toUpperCase(),
+            PRENOM: agent.prenom,
+            MATRICULE: agent.matricule,
+            FONCTION: agent.fonction,
+            DATE_DELIVRANCE: agent.dateDeliv,
+            FICHIER_QR: fileName
+          });
+        }
+
+        saveCounters(counters);
+        updateAutoCardNumber();
+
+        const regWs = XLSX.utils.json_to_sheet(registreRows);
+        const regWb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(regWb, regWs, "Registre_Cartes");
+        const regBuf = XLSX.write(regWb, { bookType: "xlsx", type: "array" });
+        zip.file("Registre_Cartes_Emises.xlsx", regBuf);
+
+        const zipBlob = await zip.generateAsync({ type: "blob" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(zipBlob);
+        a.download = `Lot_Cartes_DUF_${new Date().toISOString().slice(0,10)}.zip`;
+        a.click();
+        status.textContent = `Succès : ${registreRows.length} cartes signées et archivées !`;
+      } catch (err) {
+        status.textContent = "Erreur : " + err.message;
+      }
+    }
+
+    initLogo();
+    initDropdowns();
+    initCryptoKeys();
+    updateNetBadge();
+  </script>
+</body>
+</html>
