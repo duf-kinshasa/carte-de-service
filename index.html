@@ -3,123 +3,131 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Vérification Carte de Service — Division Urbaine des Finances de Kinshasa</title>
+  <title>Vérification Officielle — Division Urbaine des Finances de Kinshasa</title>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
   <style>
     :root {
       --navy: #0b2545;
       --navy-dark: #071930;
-      --drc-blue: #007fff;
-      --drc-yellow: #f7d618;
-      --drc-red: #ce1021;
-      --green: #16a34a;
-      --green-dark: #15803d;
-      --green-bg: #f0fdf4;
-      --green-border: #86efac;
-      --red: #dc2626;
-      --red-dark: #991b1b;
-      --red-bg: #fef2f2;
-      --red-border: #fca5a5;
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #e2e8f0;
+      --blue-flag: #007fff;
+      --yellow-flag: #f7d618;
+      --red-flag: #ce1021;
+      --bg-page: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-light: #e2e8f0;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      background: var(--bg-page);
+      color: var(--text-main);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
     }
 
-    /* En-tête officiel compact verrouillé */
+    /* EN-TÊTE OFFICIEL VERROUILLÉ */
     header {
       background: var(--navy);
       color: #ffffff;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 50;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
     }
 
     .header-inner {
-      max-width: 600px;
+      max-width: 540px;
       margin: 0 auto;
       padding: 10px 14px;
       display: flex;
       align-items: center;
-      gap: 11px;
+      justify-content: space-between;
+      gap: 10px;
     }
 
-    .logo-wrap {
-      width: 46px;
-      height: 46px;
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .logo-circle {
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
       background: #ffffff;
       padding: 2px;
-      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+      flex-shrink: 0;
       overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.25);
     }
 
-    .logo-wrap img {
+    .logo-circle img {
       width: 100%;
       height: 100%;
       object-fit: contain;
       border-radius: 50%;
     }
 
-    .header-titles {
-      flex: 1;
+    .brand-titles {
+      display: flex;
+      flex-direction: column;
       min-width: 0;
     }
 
-    .header-sub {
+    .brand-sub {
       font-size: 10.5px;
       font-weight: 600;
+      letter-spacing: 0.4px;
       color: #cbd5e1;
       text-transform: uppercase;
-      letter-spacing: 0.4px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .header-main {
+    .brand-main {
       font-size: 15.5px;
       font-weight: 800;
+      letter-spacing: 0.2px;
       color: #ffffff;
-      line-height: 1.2;
-      margin-top: 1px;
+      text-transform: uppercase;
+      line-height: 1.15;
     }
 
     .status-pill {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 9px;
-      border-radius: 999px;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
       flex-shrink: 0;
-      background: rgba(255,255,255,0.12);
-      color: #e2e8f0;
+    }
+
+    .status-pill.offline {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.4);
     }
 
     .status-dot {
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: #22c55e;
+      background: #10b981;
     }
 
     .status-pill.offline .status-dot {
@@ -128,59 +136,56 @@
 
     .tricolor-bar {
       height: 4px;
-      display: flex;
       width: 100%;
+      display: flex;
     }
-    .tricolor-bar .b { flex: 1; background: var(--drc-blue); }
-    .tricolor-bar .y { flex: 1; background: var(--drc-yellow); }
-    .tricolor-bar .r { flex: 1; background: var(--drc-red); }
+    .tricolor-bar span:nth-child(1) { flex: 1; background: var(--blue-flag); }
+    .tricolor-bar span:nth-child(2) { flex: 1; background: var(--yellow-flag); }
+    .tricolor-bar span:nth-child(3) { flex: 1; background: var(--red-flag); }
 
-    body.embed-mode header,
-    body.embed-mode footer {
-      display: none !important;
-    }
+    body.embed-mode header { display: none; }
 
+    /* CONTENEUR PRINCIPAL */
     main {
       flex: 1;
+      max-width: 540px;
       width: 100%;
-      max-width: 560px;
       margin: 0 auto;
       padding: 16px 14px 28px;
     }
 
-    .panel {
-      background: var(--card);
-      border-radius: 14px;
-      border: 1px solid var(--border);
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
       box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
-      overflow: hidden;
+      border: 1px solid var(--border-light);
+      padding: 18px;
+      margin-bottom: 14px;
     }
 
-    .scanner-head {
-      padding: 14px 16px 10px;
-      text-align: center;
-    }
-
-    .scanner-head h1 {
-      font-size: 16px;
-      font-weight: 800;
+    /* SCANNER CAMÉRA */
+    .scanner-title {
+      font-size: 15px;
+      font-weight: 700;
       color: var(--navy);
+      text-align: center;
+      margin-bottom: 4px;
     }
 
-    .scanner-head p {
+    .scanner-desc {
       font-size: 12.5px;
-      color: var(--muted);
-      margin-top: 3px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-bottom: 14px;
     }
 
-    .viewport-box {
+    .video-wrapper {
       position: relative;
-      width: calc(100% - 28px);
-      margin: 4px auto 14px;
+      width: 100%;
       aspect-ratio: 1 / 1;
-      max-height: 360px;
-      background: #090d16;
-      border-radius: 12px;
+      max-height: 340px;
+      background: #0f172a;
+      border-radius: 14px;
       overflow: hidden;
       display: flex;
       align-items: center;
@@ -196,444 +201,420 @@
 
     .scan-frame {
       position: absolute;
-      inset: 14%;
-      border: 2px solid rgba(255, 255, 255, 0.78);
-      border-radius: 14px;
-      box-shadow: 0 0 0 9999px rgba(9, 13, 22, 0.42);
+      width: 68%;
+      height: 68%;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      border-radius: 16px;
+      box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.42);
       pointer-events: none;
     }
 
     .scan-line {
       position: absolute;
-      left: 8%;
-      right: 8%;
-      top: 15%;
+      left: 6%;
+      right: 6%;
       height: 2px;
-      background: #22c55e;
-      box-shadow: 0 0 8px #22c55e;
-      animation: scanMove 2.2s ease-in-out infinite;
+      background: #38bdf8;
+      box-shadow: 0 0 8px #38bdf8;
+      animation: scanMove 2.2s infinite ease-in-out;
     }
 
     @keyframes scanMove {
-      0%, 100% { top: 15%; }
-      50% { top: 85%; }
+      0%, 100% { top: 8%; }
+      50% { top: 90%; }
     }
 
-    .cam-overlay-msg {
+    #btnStartCam {
       position: absolute;
-      inset: 0;
-      background: rgba(9, 13, 22, 0.84);
+      z-index: 10;
+      background: var(--navy);
       color: #ffffff;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      text-align: center;
-      gap: 12px;
-      z-index: 5;
-    }
-
-    .cam-overlay-msg.hidden { display: none; }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      border: none;
+      border: 1px solid rgba(255,255,255,0.25);
+      padding: 11px 18px;
       border-radius: 10px;
-      padding: 12px 16px;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.1s ease, opacity 0.15s ease;
-      width: 100%;
-    }
-    .btn:active { transform: scale(0.98); }
-
-    .btn-primary { background: var(--navy); color: #ffffff; }
-    .btn-green { background: var(--green); color: #ffffff; }
-    .btn-red { background: var(--red); color: #ffffff; }
-    .btn-outline { background: #ffffff; color: var(--navy); border: 1.5px solid #cbd5e1; }
-
-    .scanner-foot {
-      padding: 0 16px 16px;
-      text-align: center;
-      font-size: 12px;
-      color: var(--muted);
+      display: none;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.35);
     }
 
-    /* Carte Authentique (Vert officiel d'origine restauré) */
-    .result-card { display: none; }
-    .result-card.active { display: block; }
-
-    .auth-banner {
-      background: var(--green);
-      color: #ffffff;
-      padding: 16px;
-      text-align: center;
-    }
-
-    .auth-badge {
-      display: inline-flex;
+    /* BANDEAU CARTE AUTHENTIQUE — COULEUR EXACTE CAPTURE */
+    .auth-banner-valid {
+      background: #f0fdf4;
+      border: 1.5px solid #6ee7b7;
+      border-radius: 12px;
+      padding: 13px 14px;
+      display: flex;
       align-items: center;
-      gap: 7px;
-      background: rgba(255, 255, 255, 0.18);
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 12px;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .auth-check-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid #065f46;
+      color: #065f46;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 17px;
       font-weight: 800;
-      letter-spacing: 0.4px;
+    }
+
+    .auth-banner-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #065f46;
+      letter-spacing: 0.2px;
       text-transform: uppercase;
-      margin-bottom: 6px;
+      margin-bottom: 2px;
     }
 
-    .auth-banner h2 {
-      font-size: 18px;
-      font-weight: 800;
-      line-height: 1.25;
-    }
-
-    .auth-banner p {
+    .auth-banner-sub {
       font-size: 12px;
-      opacity: 0.94;
-      margin-top: 3px;
+      color: #047857;
+      line-height: 1.35;
     }
 
-    .agent-hero {
-      background: var(--green-bg);
-      border-bottom: 1px solid var(--green-border);
-      padding: 16px;
+    /* IDENTITÉ & PHOTO */
+    .agent-header {
       display: flex;
       align-items: center;
       gap: 14px;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-light);
     }
 
-    .photo-frame {
-      width: 86px;
-      height: 104px;
+    .photo-box {
+      width: 82px;
+      height: 98px;
       border-radius: 10px;
-      border: 2.5px solid var(--green);
-      background: #e2e8f0;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
       overflow: hidden;
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
+      text-align: center;
       position: relative;
-      box-shadow: 0 2px 8px rgba(22, 163, 74, 0.18);
     }
 
-    .photo-frame img,
-    .photo-frame canvas {
+    .photo-box img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      display: block;
+      display: none;
     }
 
-    .photo-tag {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: rgba(15, 23, 42, 0.72);
-      color: #ffffff;
-      font-size: 9px;
-      font-weight: 700;
-      text-align: center;
-      padding: 2px 3px;
-      letter-spacing: 0.3px;
+    .photo-placeholder {
+      font-size: 10.5px;
+      color: #64748b;
+      padding: 6px;
+      line-height: 1.25;
+      font-weight: 500;
     }
 
-    .agent-summary {
-      flex: 1;
+    .agent-identity {
       min-width: 0;
-    }
-
-    .card-num-chip {
-      display: inline-block;
-      background: #dcfce7;
-      color: var(--green-dark);
-      border: 1px solid var(--green-border);
-      font-size: 11.5px;
-      font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 6px;
-      margin-bottom: 5px;
+      flex: 1;
     }
 
     .agent-fullname {
-      font-size: 16.5px;
+      font-size: 16px;
       font-weight: 800;
-      color: var(--navy);
+      color: var(--text-main);
+      text-transform: uppercase;
       line-height: 1.25;
+      margin-bottom: 6px;
       word-break: break-word;
     }
 
-    .agent-grade-line {
-      font-size: 13px;
+    .card-number-badge {
+      display: inline-block;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      font-size: 12px;
       font-weight: 700;
-      color: var(--green-dark);
-      margin-top: 3px;
+      padding: 3px 10px;
+      border-radius: 999px;
     }
 
-    .details-list {
-      padding: 8px 16px 14px;
+    /* TABLEAU DES RUBRIQUES */
+    .info-list {
+      display: flex;
+      flex-direction: column;
     }
 
-    .detail-row {
+    .info-row {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
+      padding: 11px 0;
+      border-bottom: 1px solid #f1f5f9;
       gap: 12px;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 13.5px;
     }
-    .detail-row:last-child { border-bottom: none; }
 
-    .detail-label {
-      color: var(--muted);
-      font-weight: 600;
+    .info-row:last-child {
+      border-bottom: none;
+    }
+
+    .info-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 500;
       flex-shrink: 0;
     }
 
-    .detail-val {
-      color: var(--text);
+    .info-value {
+      font-size: 13.5px;
+      color: var(--text-main);
       font-weight: 700;
       text-align: right;
       word-break: break-word;
     }
 
-    .card-actions {
-      padding: 0 16px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    /* Écran Alerte Document Non Authentique (épuré sans champs agent) */
-    .alert-banner {
-      background: var(--red);
-      color: #ffffff;
+    /* ÉCRAN D'ALERTE NON AUTHENTIQUE ÉPURÉ */
+    .alert-box-invalid {
+      background: #fef2f2;
+      border: 1.5px solid #fca5a5;
+      border-radius: 14px;
       padding: 20px 16px;
       text-align: center;
+      margin-bottom: 14px;
     }
 
-    .alert-icon {
+    .alert-icon-circle {
       width: 48px;
       height: 48px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.18);
-      display: inline-flex;
+      background: #fee2e2;
+      color: #dc2626;
+      border: 2px solid #dc2626;
+      display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 26px;
-      font-weight: 900;
-      margin-bottom: 8px;
-    }
-
-    .alert-banner h2 {
-      font-size: 18px;
+      font-size: 22px;
       font-weight: 800;
+      margin: 0 auto 12px;
     }
 
-    .alert-body {
-      padding: 18px 16px;
-      background: var(--red-bg);
+    .alert-title-red {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #991b1b;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .alert-msg-red {
+      font-size: 13.5px;
+      color: #7f1d1d;
+      line-height: 1.45;
+      margin-bottom: 16px;
+    }
+
+    .btn-report-fake {
+      width: 100%;
+      background: #dc2626;
+      color: #ffffff;
+      border: none;
+      border-radius: 11px;
+      padding: 13px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 3px 10px rgba(220, 38, 38, 0.28);
+    }
+
+    #reportPreviewBox {
+      display: none;
+      margin-top: 14px;
+      background: #ffffff;
+      border: 1px solid #fecaca;
+      border-radius: 12px;
+      padding: 12px;
       text-align: center;
     }
 
-    .alert-body p {
-      font-size: 14.5px;
-      font-weight: 700;
-      color: var(--red-dark);
-      line-height: 1.45;
-    }
-
-    .fraud-capture-box {
-      margin-top: 14px;
-      padding: 12px;
-      background: #ffffff;
-      border: 1px solid var(--red-border);
-      border-radius: 10px;
-      display: none;
-    }
-
-    .fraud-capture-box.active { display: block; }
-
-    .fraud-preview {
-      width: 100%;
+    #reportPreviewImg {
+      max-width: 100%;
       max-height: 220px;
-      object-fit: cover;
       border-radius: 8px;
-      border: 1px solid #cbd5e1;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
+      border: 1px solid #e2e8f0;
     }
 
-    .fraud-meta {
-      font-size: 12px;
-      color: var(--muted);
-      text-align: left;
+    .report-meta {
+      font-size: 11.5px;
+      color: #475569;
       margin-bottom: 10px;
       line-height: 1.4;
     }
 
-    footer {
-      text-align: center;
-      padding: 12px 14px 18px;
-      font-size: 11.5px;
-      color: var(--muted);
+    .btn-send-wa {
+      width: 100%;
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
     }
+
+    .btn-primary-navy {
+      width: 100%;
+      background: var(--navy);
+      color: #ffffff;
+      border: none;
+      border-radius: 11px;
+      padding: 13px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
 
   <header>
     <div class="header-inner">
-      <div class="logo-wrap">
-        <img src="./logo.png" alt="Logo Hôtel de Ville de Kinshasa" onerror="this.style.display='none'" />
+      <div class="brand-left">
+        <div class="logo-circle">
+          <img src="./logo.png" alt="Logo Kinshasa" onerror="this.style.display='none'" />
+        </div>
+        <div class="brand-titles">
+          <span class="brand-sub">Hôtel de Ville de Kinshasa</span>
+          <span class="brand-main">Division Urbaine des Finances</span>
+        </div>
       </div>
-      <div class="header-titles">
-        <div class="header-sub">Hôtel de Ville de Kinshasa</div>
-        <div class="header-main">Division Urbaine des Finances</div>
-      </div>
-      <div class="status-pill" id="netPill">
+      <div id="netBadge" class="status-pill">
         <span class="status-dot"></span>
         <span id="netText">En ligne</span>
       </div>
     </div>
     <div class="tricolor-bar">
-      <div class="b"></div>
-      <div class="y"></div>
-      <div class="r"></div>
+      <span></span><span></span><span></span>
     </div>
   </header>
 
   <main>
-    <!-- ÉCRAN 1 : SCANNER CAMÉRA -->
-    <section class="panel" id="scannerPanel">
-      <div class="scanner-head">
-        <h1>Contrôle d'Authenticité</h1>
-        <p>Placez le QR Code de la carte de service dans le cadre</p>
-      </div>
-
-      <div class="viewport-box">
+    <!-- VUE 1 : SCANNER CAMÉRA -->
+    <section id="viewScanner" class="card">
+      <div class="scanner-title">Contrôle d'Authenticité</div>
+      <div class="scanner-desc">Placez le QR Code de la carte de service dans le cadre</div>
+      <div class="video-wrapper">
         <video id="camVideo" autoplay muted playsinline></video>
-        <div class="scan-frame">
-          <div class="scan-line"></div>
-        </div>
-        <div class="cam-overlay-msg" id="camOverlay">
-          <div id="camOverlayText" style="font-size:13.5px;font-weight:600;">Initialisation de la caméra...</div>
-          <button type="button" class="btn btn-green" id="btnStartCam" style="max-width:230px;">Activer la caméra</button>
-        </div>
+        <div class="scan-frame"><div class="scan-line"></div></div>
+        <button id="btnStartCam" type="button">Activer la caméra</button>
       </div>
-
-      <div class="scanner-foot" id="scanHint">
-        Vérification cryptographique instantanée (En ligne &amp; Hors-ligne)
-      </div>
+      <canvas id="scanCanvas" class="hidden"></canvas>
     </section>
 
-    <!-- ÉCRAN 2 : CARTE AUTHENTIQUE -->
-    <section class="panel result-card" id="validPanel">
-      <div class="auth-banner">
-        <div class="auth-badge">✓ Signature Cryptographique Valide</div>
-        <h2>CARTE DE SERVICE AUTHENTIQUE</h2>
-        <p>Document officiel certifié par la Division Urbaine des Finances</p>
-      </div>
-
-      <div class="agent-hero">
-        <div class="photo-frame" id="photoFrame">
-          <canvas id="embeddedCanvas" width="168" height="196"></canvas>
-          <img id="hdPhotoImg" alt="Photo Agent" style="display:none;" />
-          <span class="photo-tag" id="photoSourceTag">Portrait QR</span>
-        </div>
-        <div class="agent-summary">
-          <div class="card-num-chip" id="valCarteNum">N°001/DUF/2026</div>
-          <div class="agent-fullname" id="valFullName">—</div>
-          <div class="agent-grade-line" id="valGradeHero">—</div>
+    <!-- VUE 2 : CARTE AUTHENTIQUE -->
+    <section id="viewValid" class="card hidden">
+      <div class="auth-banner-valid">
+        <div class="auth-check-icon">✓</div>
+        <div>
+          <div class="auth-banner-title">Carte de Service Authentique</div>
+          <div class="auth-banner-sub">Signature cryptographique officielle vérifiée avec succès.</div>
         </div>
       </div>
 
-      <div class="details-list">
-        <div class="detail-row">
-          <span class="detail-label">Nom</span>
-          <span class="detail-val" id="valNom">—</span>
+      <div class="agent-header">
+        <div class="photo-box">
+          <img id="agentPhotoImg" alt="Photo officielle" />
+          <div id="agentPhotoPlaceholder" class="photo-placeholder">Photo officielle non disponible</div>
         </div>
-        <div class="detail-row">
-          <span class="detail-label">Post-nom</span>
-          <span class="detail-val" id="valPostnom">—</span>
-        </div>
-        <div class="detail-row">
-          <span class="detail-label">Prénom</span>
-          <span class="detail-val" id="valPrenom">—</span>
-        </div>
-        <div class="detail-row">
-          <span class="detail-label">Matricule</span>
-          <span class="detail-val" id="valMatricule">—</span>
-        </div>
-        <div class="detail-row">
-          <span class="detail-label">Grade</span>
-          <span class="detail-val" id="valGrade">—</span>
-        </div>
-        <div class="detail-row">
-          <span class="detail-label">Fonction</span>
-          <span class="detail-val" id="valFonction">—</span>
-        </div>
-        <div class="detail-row">
-          <span class="detail-label">Bureau / Affectation</span>
-          <span class="detail-val" id="valBureau">—</span>
-        </div>
-        <div class="detail-row">
-          <span class="detail-label">Validité</span>
-          <span class="detail-val" id="valValidite">—</span>
+        <div class="agent-identity">
+          <div id="fFullname" class="agent-fullname">—</div>
+          <div id="fNumeroBadge" class="card-number-badge">—</div>
         </div>
       </div>
 
-      <div class="card-actions">
-        <button type="button" class="btn btn-primary" onclick="resetScanner()">Scanner une autre carte</button>
+      <div class="info-list">
+        <div class="info-row">
+          <span class="info-label">Nom</span>
+          <span id="fNom" class="info-value">—</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Post-nom</span>
+          <span id="fPostnom" class="info-value">—</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Prénom</span>
+          <span id="fPrenom" class="info-value">—</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Matricule</span>
+          <span id="fMatricule" class="info-value">—</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Grade</span>
+          <span id="fGrade" class="info-value">—</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Fonction</span>
+          <span id="fFonction" class="info-value">—</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Bureau / Affectation</span>
+          <span id="fBureau" class="info-value">—</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Adresse</span>
+          <span id="fAdresse" class="info-value">—</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Délivrée le</span>
+          <span id="fDate" class="info-value">—</span>
+        </div>
       </div>
+
+      <button type="button" class="btn-primary-navy" onclick="resetToScanner()">Scanner une autre carte</button>
     </section>
 
-    <!-- ÉCRAN 3 : DOCUMENT NON AUTHENTIQUE (ÉPURÉ + SIGNALEMENT PHOTO WHATSAPP) -->
-    <section class="panel result-card" id="invalidPanel">
-      <div class="alert-banner">
-        <div class="alert-icon">!</div>
-        <h2>DOCUMENT NON AUTHENTIQUE</h2>
-      </div>
-
-      <div class="alert-body">
-        <p id="invalidMessage">Cette carte n'appartient pas à la Division Urbaine des Finances de Kinshasa.</p>
-
-        <div style="margin-top:16px;">
-          <input type="file" id="fraudPhotoInput" accept="image/*" capture="environment" style="display:none;" />
-          <button type="button" class="btn btn-red" id="btnCaptureFraud">
-            📷 Photographier &amp; Signaler cette fausse carte
-          </button>
+    <!-- VUE 3 : DOCUMENT NON AUTHENTIQUE (ÉPURÉE + SIGNALEMENT PHOTO) -->
+    <section id="viewInvalid" class="card hidden">
+      <div class="alert-box-invalid">
+        <div class="alert-icon-circle">!</div>
+        <div class="alert-title-red">Document Non Authentique</div>
+        <div class="alert-msg-red">
+          Cette carte n'appartient pas à la Division Urbaine des Finances de Kinshasa.
         </div>
 
-        <div class="fraud-capture-box" id="fraudCaptureBox">
-          <img id="fraudPreviewImg" class="fraud-preview" alt="Aperçu fausse carte" />
-          <div class="fraud-meta" id="fraudMetaText">Préparation du rapport...</div>
-          <button type="button" class="btn btn-green" id="btnSendFraudAlert">
+        <input type="file" id="fakeCardPhotoInput" accept="image/*" capture="environment" class="hidden" />
+        <button type="button" class="btn-report-fake" onclick="triggerFakePhoto()">
+          📷 Photographier & Signaler cette fausse carte
+        </button>
+
+        <div id="reportPreviewBox">
+          <img id="reportPreviewImg" alt="Preuve fausse carte" />
+          <div id="reportMetaText" class="report-meta"></div>
+          <button type="button" class="btn-send-wa" onclick="sendFakeReport()">
             Envoyer l'alerte photo à l'Administrateur
           </button>
         </div>
-
-        <div style="margin-top:12px;">
-          <button type="button" class="btn btn-outline" onclick="resetScanner()">Scanner une autre carte</button>
-        </div>
       </div>
+
+      <button type="button" class="btn-primary-navy" onclick="resetToScanner()">Scanner une autre carte</button>
     </section>
   </main>
-
-  <footer>
-    Hôtel de Ville de Kinshasa • Division Urbaine des Finances — Système Officiel de Contrôle
-  </footer>
-
-  <canvas id="scanCanvas" style="display:none;"></canvas>
 
   <script>
     const DUF_CONFIG = {
@@ -642,56 +623,47 @@
     };
 
     const BUREAUX_OFFICIELS = {
+      "001": "001 — Chef de Division Urbaine (Cabinet)",
       "B 310": "B 310 — Cabinet du Chef de Division",
-      "310": "B 310 — Cabinet du Chef de Division",
-      "001": "B 310 — Cabinet du Chef de Division",
       "B 311": "B 311 — Bureau Urbain du Secrétariat de la Division",
-      "311": "B 311 — Bureau Urbain du Secrétariat de la Division",
       "B 312": "B 312 — Bureau Urbain des Ressources Humaines",
-      "312": "B 312 — Bureau Urbain des Ressources Humaines",
       "B 313": "B 313 — Bureau Urbain de Gestion Administrative et Financière",
-      "313": "B 313 — Bureau Urbain de Gestion Administrative et Financière",
       "B 314": "B 314 — Bureau Urbain des Etudes et Planification",
-      "314": "B 314 — Bureau Urbain des Etudes et Planification",
       "B 315": "B 315 — Bureau Urbain des Archives et NTIC",
-      "315": "B 315 — Bureau Urbain des Archives et NTIC",
       "B 316": "B 316 — Bureau Urbain de la Réglementation Financière",
-      "316": "B 316 — Bureau Urbain de la Réglementation Financière",
       "B 317": "B 317 — Bureau Urbain de l'Audit et Contrôle de Gestion",
-      "317": "B 317 — Bureau Urbain de l'Audit et Contrôle de Gestion",
       "B 318": "B 318 — Bureau Urbain de Préparation de la Loi portant Reddition des Comptes",
-      "318": "B 318 — Bureau Urbain de Préparation de la Loi portant Reddition des Comptes",
-      "B 319": "B 319 — Bureau Urbain du Trésor et Comptabilité Provinciale",
-      "319": "B 319 — Bureau Urbain du Trésor et Comptabilité Provinciale"
+      "B 319": "B 319 — Bureau Urbain du Trésor et Comptabilité Provinciale"
     };
-
-    // Suppression de tout ancien Service Worker bloquant
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.getRegistrations().then(regs => {
-        regs.forEach(r => r.unregister());
-      }).catch(() => {});
-    }
 
     if (new URLSearchParams(window.location.search).get("embed") === "1") {
       document.body.classList.add("embed-mode");
     }
 
-    function updateNetStatus() {
-      const pill = document.getElementById("netPill");
+    // Purge des anciens Service Workers bloquants
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.getRegistrations().then(regs => {
+        for (const r of regs) r.unregister();
+      });
+    }
+
+    // Statut En ligne / Hors-ligne
+    function updateNetworkUI() {
+      const badge = document.getElementById("netBadge");
       const txt = document.getElementById("netText");
       if (navigator.onLine) {
-        pill.classList.remove("offline");
+        badge.classList.remove("offline");
         txt.textContent = "En ligne";
       } else {
-        pill.classList.add("offline");
+        badge.classList.add("offline");
         txt.textContent = "Hors-ligne";
       }
     }
-    window.addEventListener("online", updateNetStatus);
-    window.addEventListener("offline", updateNetStatus);
-    updateNetStatus();
+    window.addEventListener("online", updateNetworkUI);
+    window.addEventListener("offline", updateNetworkUI);
+    updateNetworkUI();
 
-    function b64UrlToUint8(b64u) {
+    function b64UrlToBytes(b64u) {
       let b64 = b64u.replace(/-/g, "+").replace(/_/g, "/");
       while (b64.length % 4) b64 += "=";
       const bin = atob(b64);
@@ -700,55 +672,79 @@
       return arr;
     }
 
-    function derToP1363(sigBytes) {
-      if (sigBytes.length === 64) return sigBytes;
-      if (sigBytes[0] !== 0x30) return sigBytes;
-      let offset = 2;
-      if (sigBytes[1] & 0x80) offset = 2 + (sigBytes[1] & 0x7f);
-      if (sigBytes[offset] !== 0x02) return sigBytes;
-      const rLen = sigBytes[offset + 1];
-      let r = sigBytes.slice(offset + 2, offset + 2 + rLen);
-      offset = offset + 2 + rLen;
-      if (sigBytes[offset] !== 0x02) return sigBytes;
-      const sLen = sigBytes[offset + 1];
-      let s = sigBytes.slice(offset + 2, offset + 2 + sLen);
-      while (r.length > 32 && r[0] === 0) r = r.slice(1);
-      while (s.length > 32 && s[0] === 0) s = s.slice(1);
-      const out = new Uint8Array(64);
-      out.set(r, 32 - r.length);
-      out.set(s, 64 - s.length);
-      return out;
+    function decodeEmbeddedPortrait(packedB64, w = 24, h = 28) {
+      try {
+        const bytes = b64UrlToBytes(packedB64);
+        const total = w * h;
+        const vals = new Uint8Array(total);
+        let minV = 255, maxV = 0;
+        for (let i = 0; i < total; i++) {
+          const byte = bytes[i >> 2] || 0;
+          const shift = (3 - (i & 3)) * 2;
+          const level = (byte >> shift) & 3;
+          const g = level * 85;
+          vals[i] = g;
+          if (g < minV) minV = g;
+          if (g > maxV) maxV = g;
+        }
+        const span = Math.max(1, maxV - minV);
+        const small = document.createElement("canvas");
+        small.width = w;
+        small.height = h;
+        const sctx = small.getContext("2d");
+        const imgData = sctx.createImageData(w, h);
+        for (let i = 0; i < total; i++) {
+          const norm = Math.min(255, Math.max(0, Math.round(((vals[i] - minV) / span) * 255)));
+          const p = i * 4;
+          imgData.data[p] = norm;
+          imgData.data[p + 1] = norm;
+          imgData.data[p + 2] = norm;
+          imgData.data[p + 3] = 255;
+        }
+        sctx.putImageData(imgData, 0, 0);
+
+        const out = document.createElement("canvas");
+        out.width = w * 6;
+        out.height = h * 6;
+        const octx = out.getContext("2d");
+        octx.imageSmoothingEnabled = true;
+        octx.imageSmoothingQuality = "high";
+        octx.drawImage(small, 0, 0, out.width, out.height);
+        return out.toDataURL("image/jpeg", 0.9);
+      } catch (e) {
+        return null;
+      }
     }
 
-    async function verifyDufSignature(payloadB64, sigB64) {
+    async function verifyPayload(payloadB64, sigB64) {
       if (!DUF_CONFIG.publicKey || !window.crypto || !window.crypto.subtle) return false;
       try {
-        const key = await window.crypto.subtle.importKey(
+        const pubKey = await window.crypto.subtle.importKey(
           "jwk",
           DUF_CONFIG.publicKey,
           { name: "ECDSA", namedCurve: "P-256" },
           false,
           ["verify"]
         );
-        const rawSig = derToP1363(b64UrlToUint8(sigB64));
+        const sigBytes = b64UrlToBytes(sigB64);
         const enc = new TextEncoder();
 
-        // Variante 1 : signature sur la chaîne base64url encodée
+        // Test 1 : signature sur la chaîne Base64Url exacte
         let ok = await window.crypto.subtle.verify(
-          { name: "ECDSA", hash: "SHA-256" },
-          key,
-          rawSig,
+          { name: "ECDSA", hash: { name: "SHA-256" } },
+          pubKey,
+          sigBytes,
           enc.encode(payloadB64)
         );
         if (ok) return true;
 
-        // Variante 2 : signature sur les octets JSON décodés
-        const payloadBytes = b64UrlToUint8(payloadB64);
+        // Test 2 : signature sur le JSON décodé
+        const jsonBytes = b64UrlToBytes(payloadB64);
         ok = await window.crypto.subtle.verify(
-          { name: "ECDSA", hash: "SHA-256" },
-          key,
-          rawSig,
-          payloadBytes
+          { name: "ECDSA", hash: { name: "SHA-256" } },
+          pubKey,
+          sigBytes,
+          jsonBytes
         );
         return ok;
       } catch (e) {
@@ -756,460 +752,268 @@
       }
     }
 
-    // Reconstitution haute netteté du portrait embarqué dans le QR Code (hors-ligne & en ligne)
-    function renderEmbeddedPortrait(encodedImg) {
-      const canvas = document.getElementById("embeddedCanvas");
-      const hdImg = document.getElementById("hdPhotoImg");
-      const tag = document.getElementById("photoSourceTag");
-      const ctx = canvas.getContext("2d");
-
-      hdImg.style.display = "none";
-      canvas.style.display = "block";
-      tag.textContent = navigator.onLine ? "Portrait QR" : "Hors-ligne";
-
-      if (!encodedImg) {
-        drawSilhouette(ctx, canvas.width, canvas.height);
-        return;
-      }
-
+    function extractTokenFromText(rawText) {
+      if (!rawText) return null;
+      const txt = rawText.trim();
       try {
-        // Cas 1 : DataURL direct (WebP/JPEG)
-        if (encodedImg.startsWith("data:image")) {
-          const img = new Image();
-          img.onload = () => {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            ctx.imageSmoothingEnabled = true;
-            ctx.imageSmoothingQuality = "high";
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          };
-          img.src = encodedImg;
-          return;
+        if (txt.includes("?v=") || txt.includes("&v=")) {
+          const u = new URL(txt);
+          const v = u.searchParams.get("v");
+          if (v && v.includes(".")) return v;
         }
-
-        // Cas 2 : Format compact 24x28 (2 bits/pixel = 168 octets) ou 32x38 (4 bits/pixel = 608 octets)
-        const bytes = b64UrlToUint8(encodedImg);
-        let w = 24, h = 28, bits = 2;
-        if (bytes.length >= 600) {
-          w = 32; h = 38; bits = 4;
-        } else if (bytes.length >= 168) {
-          w = 24; h = 28; bits = 2;
-        } else {
-          drawSilhouette(ctx, canvas.width, canvas.height);
-          return;
-        }
-
-        const rawPixels = new Uint8Array(w * h);
-        let pIdx = 0;
-        let minVal = 255, maxVal = 0;
-
-        if (bits === 2) {
-          const palette2 = [25, 95, 175, 242];
-          for (let i = 0; i < bytes.length && pIdx < w * h; i++) {
-            const b = bytes[i];
-            const vals = [
-              palette2[(b >> 6) & 3],
-              palette2[(b >> 4) & 3],
-              palette2[(b >> 2) & 3],
-              palette2[b & 3]
-            ];
-            for (let k = 0; k < 4 && pIdx < w * h; k++) {
-              const v = vals[k];
-              rawPixels[pIdx++] = v;
-              if (v < minVal) minVal = v;
-              if (v > maxVal) maxVal = v;
-            }
-          }
-        } else {
-          for (let i = 0; i < bytes.length && pIdx < w * h; i++) {
-            const b = bytes[i];
-            const v1 = ((b >> 4) & 0x0f) * 17;
-            const v2 = (b & 0x0f) * 17;
-            rawPixels[pIdx++] = v1;
-            if (v1 < minVal) minVal = v1;
-            if (v1 > maxVal) maxVal = v1;
-            if (pIdx < w * h) {
-              rawPixels[pIdx++] = v2;
-              if (v2 < minVal) minVal = v2;
-              if (v2 > maxVal) maxVal = v2;
-            }
-          }
-        }
-
-        // Étirement adaptatif du contraste + filtre de netteté pour identification claire hors-ligne
-        const range = Math.max(1, maxVal - minVal);
-        const stretched = new Float32Array(w * h);
-        for (let i = 0; i < w * h; i++) {
-          let norm = (rawPixels[i] - minVal) / range;
-          // Courbe S douce pour accentuer les traits du visage (yeux, bouche, contours)
-          norm = norm < 0.5 ? 2 * norm * norm : 1 - Math.pow(-2 * norm + 2, 2) / 2;
-          stretched[i] = Math.min(255, Math.max(0, norm * 255));
-        }
-
-        const off = document.createElement("canvas");
-        off.width = w;
-        off.height = h;
-        const octx = off.getContext("2d");
-        const imgData = octx.createImageData(w, h);
-
-        for (let y = 0; y < h; y++) {
-          for (let x = 0; x < w; x++) {
-            const idx = y * w + x;
-            let c = stretched[idx];
-            // Accentuation des contours (Unsharp mask 3x3)
-            if (x > 0 && x < w - 1 && y > 0 && y < h - 1) {
-              const neighbors = (
-                stretched[idx - 1] +
-                stretched[idx + 1] +
-                stretched[idx - w] +
-                stretched[idx + w]
-              ) * 0.25;
-              c = c + 0.45 * (c - neighbors);
-            }
-            c = Math.min(255, Math.max(0, Math.round(c)));
-            const o = idx * 4;
-            // Légère teinte sépia/neutre haute lisibilité
-            imgData.data[o] = c;
-            imgData.data[o + 1] = c;
-            imgData.data[o + 2] = Math.min(255, Math.round(c * 1.02));
-            imgData.data[o + 3] = 255;
-          }
-        }
-        octx.putImageData(imgData, 0, 0);
-
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = "high";
-        ctx.drawImage(off, 0, 0, canvas.width, canvas.height);
-      } catch (err) {
-        drawSilhouette(ctx, canvas.width, canvas.height);
+      } catch (e) {}
+      if (txt.includes("#DUF-VERIF:")) {
+        return txt.split("#DUF-VERIF:")[1].trim();
       }
-    }
-
-    function drawSilhouette(ctx, w, h) {
-      ctx.fillStyle = "#e2e8f0";
-      ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = "#94a3b8";
-      ctx.beginPath();
-      ctx.arc(w / 2, h * 0.36, w * 0.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(w / 2, h * 0.88, w * 0.36, Math.PI, 0);
-      ctx.fill();
-    }
-
-    function tryLoadHdPhoto(carteNum) {
-      if (!navigator.onLine || !carteNum) return;
-      const safeName = carteNum.replace(/[^a-zA-Z0-9]/g, "_").replace(/_+/g, "_").replace(/^_|_$/g, "");
-      const hdImg = document.getElementById("hdPhotoImg");
-      const canvas = document.getElementById("embeddedCanvas");
-      const tag = document.getElementById("photoSourceTag");
-
-      const probe = new Image();
-      probe.onload = () => {
-        hdImg.src = probe.src;
-        hdImg.style.display = "block";
-        canvas.style.display = "none";
-        tag.textContent = "Photo HD";
-      };
-      probe.src = "./photos/" + safeName + ".jpg?t=" + Math.floor(Date.now() / 60000);
-    }
-
-    function formatBureauLabel(rawBureau) {
-      if (!rawBureau) return "—";
-      const clean = String(rawBureau).trim();
-      if (BUREAUX_OFFICIELS[clean]) return BUREAUX_OFFICIELS[clean];
-      for (const k of Object.keys(BUREAUX_OFFICIELS)) {
-        if (clean.startsWith(k + " ") || clean.startsWith(k + "-") || clean.startsWith(k + "—")) {
-          return BUREAUX_OFFICIELS[k];
-        }
+      if (txt.startsWith("DUF-VERIF:")) {
+        return txt.slice("DUF-VERIF:".length).trim();
       }
-      return clean;
+      return null;
     }
 
-    function showValidCard(data) {
+    async function handleScannedRaw(rawText) {
       stopCamera();
-      document.getElementById("scannerPanel").style.display = "none";
-      document.getElementById("invalidPanel").classList.remove("active");
-      document.getElementById("validPanel").classList.add("active");
-
-      const carteNum = data.c || data.carte || "N°001/DUF/2026";
-      const nom = (data.n || data.nom || "—").toUpperCase();
-      const postnom = (data.p || data.postnom || "—").toUpperCase();
-      const prenom = data.pr || data.prenom || "—";
-      const matricule = data.m || data.matricule || "—";
-      const grade = data.g || data.grade || "—";
-      const fonction = data.f || data.fonction || "—";
-      const bureau = formatBureauLabel(data.b || data.bureau || "—");
-      const validite = data.v || data.validite || "2026";
-
-      document.getElementById("valCarteNum").textContent = carteNum;
-      document.getElementById("valFullName").textContent = [nom, postnom, prenom].filter(x => x && x !== "—").join(" ");
-      document.getElementById("valGradeHero").textContent = grade + (fonction !== "—" ? " • " + fonction : "");
-
-      document.getElementById("valNom").textContent = nom;
-      document.getElementById("valPostnom").textContent = postnom;
-      document.getElementById("valPrenom").textContent = prenom;
-      document.getElementById("valMatricule").textContent = matricule;
-      document.getElementById("valGrade").textContent = grade;
-      document.getElementById("valFonction").textContent = fonction;
-      document.getElementById("valBureau").textContent = bureau;
-      document.getElementById("valValidite").textContent = validite;
-
-      renderEmbeddedPortrait(data.i || data.img || "");
-      tryLoadHdPhoto(carteNum);
-    }
-
-    function showInvalidCard(reasonText) {
-      stopCamera();
-      document.getElementById("scannerPanel").style.display = "none";
-      document.getElementById("validPanel").classList.remove("active");
-      document.getElementById("invalidPanel").classList.add("active");
-      document.getElementById("fraudCaptureBox").classList.remove("active");
-      document.getElementById("invalidMessage").textContent =
-        reasonText || "Cette carte n'appartient pas à la Division Urbaine des Finances de Kinshasa.";
-    }
-
-    async function processScannedText(rawText) {
-      if (!rawText || typeof rawText !== "string") return;
-      const trimmed = rawText.trim();
-
-      let token = "";
-      if (trimmed.includes("?v=")) {
-        try {
-          const urlObj = new URL(trimmed);
-          token = urlObj.searchParams.get("v") || "";
-        } catch (e) {
-          const idx = trimmed.indexOf("?v=");
-          token = trimmed.slice(idx + 3).split("&")[0].split("#")[0];
-        }
-      } else if (trimmed.includes("#DUF-VERIF:")) {
-        token = trimmed.split("#DUF-VERIF:")[1] || "";
-      } else if (trimmed.startsWith("DUF-VERIF:")) {
-        token = trimmed.slice(10);
-      }
-
+      const token = extractTokenFromText(rawText);
       if (!token || !token.includes(".")) {
-        showInvalidCard("Cette carte n'appartient pas à la Division Urbaine des Finances de Kinshasa.");
+        showInvalidView(rawText);
         return;
       }
 
-      const parts = token.split(".");
-      if (parts.length !== 2 || !parts[0] || !parts[1]) {
-        showInvalidCard("Cette carte n'appartient pas à la Division Urbaine des Finances de Kinshasa.");
-        return;
-      }
-
-      const [payloadB64, sigB64] = parts;
-      const isValid = await verifyDufSignature(payloadB64, sigB64);
-
+      const [payloadB64, sigB64] = token.split(".");
+      const isValid = await verifyPayload(payloadB64, sigB64);
       if (!isValid) {
-        showInvalidCard("Cette carte n'appartient pas à la Division Urbaine des Finances de Kinshasa (Signature non reconnue).");
+        showInvalidView(rawText);
         return;
       }
 
       try {
-        const jsonStr = new TextDecoder().decode(b64UrlToUint8(payloadB64));
+        const jsonStr = new TextDecoder().decode(b64UrlToBytes(payloadB64));
         const data = JSON.parse(jsonStr);
-        showValidCard(data);
+        showValidView(data);
       } catch (e) {
-        showInvalidCard("Cette carte n'appartient pas à la Division Urbaine des Finances de Kinshasa.");
+        showInvalidView(rawText);
       }
     }
 
-    // Moteur caméra haute résolution (1280x720) + BarcodeDetector & jsQR
-    let videoStream = null;
-    let scanActive = false;
-    let rafId = null;
-    let nativeDetector = null;
-    let lastScanTs = 0;
+    function showValidView(d) {
+      document.getElementById("viewScanner").classList.add("hidden");
+      document.getElementById("viewInvalid").classList.add("hidden");
+      document.getElementById("viewValid").classList.remove("hidden");
 
-    if ("BarcodeDetector" in window) {
-      try {
-        nativeDetector = new BarcodeDetector({ formats: ["qr_code"] });
-      } catch (e) {
-        nativeDetector = null;
-      }
-    }
+      const nom = (d.n || d.nom || "").toUpperCase();
+      const postnom = (d.p || d.postnom || "").toUpperCase();
+      const prenom = d.pr || d.prenom || "";
+      const num = d.c || d.numero || "—";
+      const mat = d.m || d.matricule || "—";
+      const grade = d.g || d.grade || "—";
+      const fonction = d.f || d.fonction || "—";
+      const bureauCode = d.b || d.bureau || "—";
+      const adresse = d.a || d.adresse || "—";
+      const dateDeliv = d.d || d.date || "—";
 
-    const videoEl = document.getElementById("camVideo");
-    const canvasEl = document.getElementById("scanCanvas");
-    const ctxEl = canvasEl.getContext("2d", { willReadFrequently: true });
-    const camOverlay = document.getElementById("camOverlay");
-    const camOverlayText = document.getElementById("camOverlayText");
+      document.getElementById("fFullname").textContent = [nom, postnom, prenom].filter(Boolean).join(" ");
+      document.getElementById("fNumeroBadge").textContent = num;
+      document.getElementById("fNom").textContent = nom || "—";
+      document.getElementById("fPostnom").textContent = postnom || "—";
+      document.getElementById("fPrenom").textContent = prenom || "—";
+      document.getElementById("fMatricule").textContent = mat;
+      document.getElementById("fGrade").textContent = grade;
+      document.getElementById("fFonction").textContent = fonction;
+      document.getElementById("fBureau").textContent = BUREAUX_OFFICIELS[bureauCode] || bureauCode;
+      document.getElementById("fAdresse").textContent = adresse;
+      document.getElementById("fDate").textContent = dateDeliv;
 
-    async function startCamera() {
-      if (scanActive) return;
-      camOverlay.classList.remove("hidden");
-      camOverlayText.textContent = "Ouverture de la caméra HD...";
+      const photoImg = document.getElementById("agentPhotoImg");
+      const photoPlaceholder = document.getElementById("agentPhotoPlaceholder");
+      photoImg.style.display = "none";
+      photoPlaceholder.style.display = "block";
 
-      try {
-        videoStream = await navigator.mediaDevices.getUserMedia({
-          audio: false,
-          video: {
-            facingMode: { ideal: "environment" },
-            width: { ideal: 1280 },
-            height: { ideal: 720 }
-          }
-        });
-        videoEl.srcObject = videoStream;
-        await videoEl.play();
-        camOverlay.classList.add("hidden");
-        scanActive = true;
-        rafId = requestAnimationFrame(scanLoop);
-      } catch (err) {
-        camOverlay.classList.remove("hidden");
-        camOverlayText.textContent = "Appuyez sur le bouton ci-dessous pour autoriser la caméra.";
-      }
-    }
-
-    function stopCamera() {
-      scanActive = false;
-      if (rafId) {
-        cancelAnimationFrame(rafId);
-        rafId = null;
-      }
-      if (videoStream) {
-        videoStream.getTracks().forEach(t => t.stop());
-        videoStream = null;
-      }
-    }
-
-    async function scanLoop(ts) {
-      if (!scanActive) return;
-
-      if (videoEl.readyState >= 2 && videoEl.videoWidth > 0 && ts - lastScanTs > 110) {
-        lastScanTs = ts;
-
-        // 1. Décodeur matériel natif en priorité (ultra-rapide sur QR denses)
-        if (nativeDetector) {
-          try {
-            const barcodes = await nativeDetector.detect(videoEl);
-            if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
-              await processScannedText(barcodes[0].rawValue);
-              return;
-            }
-          } catch (e) {}
-        }
-
-        // 2. Décodeur jsQR haute précision sur la zone centrale recadrée
-        if (typeof window.jsQR === "function") {
-          const vw = videoEl.videoWidth;
-          const vh = videoEl.videoHeight;
-          const size = Math.min(vw, vh);
-          const sx = Math.floor((vw - size) / 2);
-          const sy = Math.floor((vh - size) / 2);
-          const targetSize = Math.min(size, 760);
-
-          canvasEl.width = targetSize;
-          canvasEl.height = targetSize;
-          ctxEl.drawImage(videoEl, sx, sy, size, size, 0, 0, targetSize, targetSize);
-
-          const imgData = ctxEl.getImageData(0, 0, targetSize, targetSize);
-          const code = window.jsQR(imgData.data, targetSize, targetSize, {
-            inversionAttempts: "attemptBoth"
-          });
-          if (code && code.data) {
-            await processScannedText(code.data);
-            return;
-          }
+      // 1) Portrait embarqué (immédiat hors-ligne)
+      if (d.i) {
+        const embeddedUrl = decodeEmbeddedPortrait(d.i);
+        if (embeddedUrl) {
+          photoImg.src = embeddedUrl;
+          photoImg.style.display = "block";
+          photoPlaceholder.style.display = "none";
         }
       }
 
-      if (scanActive) {
-        rafId = requestAnimationFrame(scanLoop);
-      }
+      // 2) Photo HD couleur depuis ./photos/ (si en ligne ou en cache)
+      const safeFile = num.replace(/[^a-zA-Z0-9]/g, "_") + ".jpg";
+      const hdPath = "./photos/" + safeFile;
+      const testImg = new Image();
+      testImg.onload = () => {
+        photoImg.src = hdPath;
+        photoImg.style.display = "block";
+        photoPlaceholder.style.display = "none";
+        try { localStorage.setItem("DUF_PHOTO_" + safeFile, hdPath); } catch (e) {}
+      };
+      testImg.src = hdPath;
     }
 
-    function resetScanner() {
-      document.getElementById("validPanel").classList.remove("active");
-      document.getElementById("invalidPanel").classList.remove("active");
-      document.getElementById("scannerPanel").style.display = "block";
-      if (window.location.search.includes("v=") || window.location.hash.includes("DUF-VERIF")) {
-        history.replaceState(null, "", window.location.pathname);
-      }
-      startCamera();
+    let lastInvalidPayload = "";
+    let capturedFakeFile = null;
+    let capturedMetaSummary = "";
+
+    function showInvalidView(rawText) {
+      lastInvalidPayload = rawText || "";
+      capturedFakeFile = null;
+      document.getElementById("reportPreviewBox").style.display = "none";
+      document.getElementById("viewScanner").classList.add("hidden");
+      document.getElementById("viewValid").classList.add("hidden");
+      document.getElementById("viewInvalid").classList.remove("hidden");
     }
 
-    document.getElementById("btnStartCam").addEventListener("click", startCamera);
+    function triggerFakePhoto() {
+      document.getElementById("fakeCardPhotoInput").click();
+    }
 
-    // Signalement photo d'une fausse carte vers l'Administrateur WhatsApp (+243854212979)
-    let capturedFraudFile = null;
-    let capturedFraudReport = "";
-
-    document.getElementById("btnCaptureFraud").addEventListener("click", () => {
-      document.getElementById("fraudPhotoInput").click();
-    });
-
-    document.getElementById("fraudPhotoInput").addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
+    document.getElementById("fakeCardPhotoInput").addEventListener("change", function (ev) {
+      const file = ev.target.files && ev.target.files[0];
       if (!file) return;
-      capturedFraudFile = file;
+      capturedFakeFile = file;
 
       const reader = new FileReader();
-      reader.onload = (ev) => {
-        document.getElementById("fraudPreviewImg").src = ev.target.result;
-        document.getElementById("fraudCaptureBox").classList.add("active");
+      reader.onload = function (e) {
+        document.getElementById("reportPreviewImg").src = e.target.result;
+        document.getElementById("reportPreviewBox").style.display = "block";
       };
       reader.readAsDataURL(file);
 
       const now = new Date();
       const dateStr = now.toLocaleDateString("fr-FR") + " à " + now.toLocaleTimeString("fr-FR");
-      const metaEl = document.getElementById("fraudMetaText");
-      metaEl.textContent = "Date/Heure : " + dateStr + " • Localisation GPS en cours...";
-
-      capturedFraudReport =
-        "🚨 ALERTE FAUSSE CARTE — DUF KINSHASA\n" +
-        "Date/Heure : " + dateStr + "\n" +
-        "Statut : Document non authentique détecté lors d'un contrôle.";
+      document.getElementById("reportMetaText").textContent = "Capture enregistrée le " + dateStr + " — Localisation GPS en cours...";
 
       if ("geolocation" in navigator) {
         navigator.geolocation.getCurrentPosition(
           (pos) => {
             const lat = pos.coords.latitude.toFixed(5);
             const lon = pos.coords.longitude.toFixed(5);
-            const mapsUrl = "https://maps.google.com/?q=" + lat + "," + lon;
-            metaEl.textContent = "Date/Heure : " + dateStr + " • GPS : " + lat + ", " + lon;
-            capturedFraudReport += "\nPosition GPS : " + lat + ", " + lon + "\nCarte : " + mapsUrl;
+            capturedMetaSummary = `ALERTE FAUSSE CARTE — DUF KINSHASA\nDate : ${dateStr}\nGPS : ${lat}, ${lon} (https://maps.google.com/?q=${lat},${lon})`;
+            document.getElementById("reportMetaText").textContent = `Capture du ${dateStr} • GPS : ${lat}, ${lon}`;
           },
           () => {
-            metaEl.textContent = "Date/Heure : " + dateStr + " • GPS non autorisé";
+            capturedMetaSummary = `ALERTE FAUSSE CARTE — DUF KINSHASA\nDate : ${dateStr}\nGPS : Non autorisé`;
+            document.getElementById("reportMetaText").textContent = `Capture du ${dateStr} • GPS non disponible`;
           },
           { timeout: 5000 }
         );
+      } else {
+        capturedMetaSummary = `ALERTE FAUSSE CARTE — DUF KINSHASA\nDate : ${dateStr}`;
       }
     });
 
-    document.getElementById("btnSendFraudAlert").addEventListener("click", async () => {
-      const waNumber = DUF_CONFIG.adminWhatsApp;
-      const waUrl = "https://wa.me/" + waNumber + "?text=" + encodeURIComponent(capturedFraudReport);
-
-      if (capturedFraudFile && navigator.canShare && navigator.canShare({ files: [capturedFraudFile] })) {
+    async function sendFakeReport() {
+      const text = capturedMetaSummary || "ALERTE FAUSSE CARTE — Division Urbaine des Finances de Kinshasa";
+      if (navigator.canShare && capturedFakeFile && navigator.canShare({ files: [capturedFakeFile] })) {
         try {
           await navigator.share({
-            title: "Alerte Fausse Carte — DUF Kinshasa",
-            text: capturedFraudReport,
-            files: [capturedFraudFile]
+            title: "Alerte Fausse Carte DUF",
+            text: text,
+            files: [capturedFakeFile]
           });
           return;
-        } catch (err) {}
+        } catch (e) {}
       }
+      const waUrl = `https://wa.me/${DUF_CONFIG.adminWhatsApp}?text=${encodeURIComponent(text)}`;
       window.open(waUrl, "_blank");
-    });
+    }
 
-    // Démarrage : vérification directe si ouvert depuis l'appareil photo natif (?v=... ou #DUF-VERIF:)
-    (async function initPage() {
-      const urlParams = new URLSearchParams(window.location.search);
-      const vParam = urlParams.get("v");
-      const hashStr = window.location.hash || "";
+    // CAMÉRA VIDÉO HAUTE PRÉCISION
+    let videoStream = null;
+    let scanningActive = false;
+    let nativeDetector = null;
+    if ("BarcodeDetector" in window) {
+      try { nativeDetector = new BarcodeDetector({ formats: ["qr_code"] }); } catch (e) {}
+    }
 
-      if (vParam) {
-        await processScannedText("?v=" + vParam);
-      } else if (hashStr.includes("DUF-VERIF:")) {
-        await processScannedText(hashStr);
+    async function startCamera() {
+      const video = document.getElementById("camVideo");
+      const btn = document.getElementById("btnStartCam");
+      btn.style.display = "none";
+
+      try {
+        videoStream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: "environment" },
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
+          },
+          audio: false
+        });
+        video.srcObject = videoStream;
+        await video.play();
+        scanningActive = true;
+        requestAnimationFrame(scanLoop);
+      } catch (err) {
+        btn.style.display = "inline-block";
+      }
+    }
+
+    function stopCamera() {
+      scanningActive = false;
+      if (videoStream) {
+        videoStream.getTracks().forEach(t => t.stop());
+        videoStream = null;
+      }
+    }
+
+    async function scanLoop() {
+      if (!scanningActive) return;
+      const video = document.getElementById("camVideo");
+      if (video.readyState === video.HAVE_ENOUGH_DATA) {
+        if (nativeDetector) {
+          try {
+            const codes = await nativeDetector.detect(video);
+            if (codes && codes.length > 0 && codes[0].rawValue) {
+              handleScannedRaw(codes[0].rawValue);
+              return;
+            }
+          } catch (e) {}
+        }
+
+        if (typeof jsQR === "function") {
+          const canvas = document.getElementById("scanCanvas");
+          const ctx = canvas.getContext("2d", { willReadFrequently: true });
+          const vw = video.videoWidth;
+          const vh = video.videoHeight;
+          if (vw && vh) {
+            const size = Math.min(vw, vh);
+            const sx = Math.floor((vw - size) / 2);
+            const sy = Math.floor((vh - size) / 2);
+            canvas.width = size;
+            canvas.height = size;
+            ctx.drawImage(video, sx, sy, size, size, 0, 0, size, size);
+            const imgData = ctx.getImageData(0, 0, size, size);
+            const code = jsQR(imgData.data, size, size, { inversionAttempts: "attemptBoth" });
+            if (code && code.data) {
+              handleScannedRaw(code.data);
+              return;
+            }
+          }
+        }
+      }
+      if (scanningActive) setTimeout(() => requestAnimationFrame(scanLoop), 120);
+    }
+
+    function resetToScanner() {
+      history.replaceState(null, "", window.location.pathname);
+      document.getElementById("viewValid").classList.add("hidden");
+      document.getElementById("viewInvalid").classList.add("hidden");
+      document.getElementById("viewScanner").classList.remove("hidden");
+      startCamera();
+    }
+
+    document.getElementById("btnStartCam").addEventListener("click", startCamera);
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const initialToken = extractTokenFromText(window.location.href);
+      if (initialToken) {
+        handleScannedRaw(window.location.href);
       } else {
         startCamera();
       }
-    })();
+    });
   </script>
 </body>
 </html>
