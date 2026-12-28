@@ -1,5 +1,5 @@
-const CACHE_NAME = 'duf-verif-pwa-v36-5';
-const CORE_ASSETS = [
+const CACHE_NAME = 'duf-verif-v36-6';
+const ASSETS = [
   './',
   './index.html',
   './manifest.json',
@@ -10,35 +10,29 @@ const CORE_ASSETS = [
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return Promise.allSettled(
-        CORE_ASSETS.map((url) => cache.add(url).catch(() => null))
-      );
-    })
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS).catch(() => {}))
   );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(
-        keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
-      )
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
     ).then(() => self.clients.claim())
   );
 });
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  const reqUrl = new URL(event.request.url);
+  const url = new URL(event.request.url);
 
-  if (event.request.mode === 'navigate') {
+  if (event.request.mode === 'navigate' || url.pathname.endsWith('index.html') || url.pathname.endsWith('/')) {
     event.respondWith(
       fetch(event.request)
-        .then((networkResp) => {
-          const copy = networkResp.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
-          return networkResp;
+        .then((res) => {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put('./index.html', clone));
+          return res;
         })
         .catch(() => caches.match('./index.html'))
     );
@@ -47,16 +41,13 @@ self.addEventListener('fetch', (event) => {
 
   event.respondWith(
     fetch(event.request)
-      .then((networkResp) => {
-        if (networkResp && (networkResp.status === 200 || networkResp.type === 'opaque')) {
-          const copy = networkResp.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+      .then((res) => {
+        if (res && res.status === 200) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(event.request, clone));
         }
-        return networkResp;
+        return res;
       })
-      .catch(() =>
-        caches.match(event.request, { ignoreSearch: reqUrl.pathname.endsWith('index.html') })
-          .then((cached) => cached || (reqUrl.pathname.endsWith('/') ? caches.match('./index.html') : undefined))
-      )
+      .catch(() => caches.match(event.request))
   );
 });
