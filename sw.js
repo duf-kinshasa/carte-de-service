@@ -1,41 +1,51 @@
-const CACHE_NAME = 'duf-verif-v37-2';
+const CACHE_NAME = 'duf-verif-v19';
 const ASSETS = [
   './',
   './index.html',
-  './manifest.json',
-  './logo.png',
-  'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js'
+  './manifest.json'
 ];
 
-self.addEventListener('install', event => {
+self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => {
-      return Promise.allSettled(ASSETS.map(url => cache.add(url)));
-    })
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {})
   );
 });
 
-self.addEventListener('activate', event => {
+self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    caches.keys().then((keys) => {
+      return Promise.all(
+        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+      );
+    }).then(() => self.clients.claim())
   );
 });
 
-self.addEventListener('fetch', event => {
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
+self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
 
-  // Navigation & index.html (y compris avec paramètres ?c=... ou ?v=...)
-  if (event.request.mode === 'navigate' || url.pathname.endsWith('/carte-de-service/') || url.pathname.endsWith('/index.html')) {
+  // Ne jamais mettre en cache la liste de révocation pour toujours lire la version fraîche en ligne
+  if (url.pathname.endsWith('revocation.json')) {
+    event.respondWith(fetch(event.request).catch(() => new Response('{"revoked":[]}', { headers: { 'Content-Type': 'application/json' } })));
+    return;
+  }
+
+  // Stratégie Network-First pour HTML afin d'avoir toujours le dernier design, avec repli Hors-Ligne
+  if (event.request.mode === 'navigate' || url.pathname.endsWith('index.html') || url.pathname.endsWith('/')) {
     event.respondWith(
       fetch(event.request)
-        .then(res => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put('./index.html', copy));
-          return res;
+        .then((response) => {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          return response;
         })
         .catch(() => caches.match('./index.html'))
     );
@@ -43,14 +53,6 @@ self.addEventListener('fetch', event => {
   }
 
   event.respondWith(
-    fetch(event.request)
-      .then(res => {
-        if (res && res.status === 200) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
-        }
-        return res;
-      })
-      .catch(() => caches.match(event.request))
+    caches.match(event.request).then((cached) => cached || fetch(event.request))
   );
 });
