@@ -454,6 +454,7 @@
           <tr><th>Grade</th><td id="fGrade">---</td></tr>
           <tr><th>Fonction</th><td id="fFonction">---</td></tr>
           <tr><th>Bureau / Affectation</th><td id="fBureau">---</td></tr>
+          <tr><th>Adresse</th><td id="fadresse">---</td></tr>
           <tr><th>Délivrance</th><td id="fDate">---</td></tr>
         </tbody>
       </table>
@@ -742,6 +743,7 @@
       document.getElementById("fGrade").textContent = fullGrade;
       document.getElementById("fFonction").textContent = d.f || "---";
       document.getElementById("fBureau").textContent = fullBureau;
+      document.getElememtById("fadresse").textContent = adresse;
       document.getElementById("fDate").textContent = formattedDate;
 
       const photoBox = document.getElementById("photoBox");
